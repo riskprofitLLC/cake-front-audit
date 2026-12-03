@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/* Дизайн-токены «Сладкой жизни»: тёплая палитра кондитерской + семантика */
+@theme {
+  /* Кремовые основы поверхностей */
+  --color-cream-50: #fffcf7;
+  --color-cream-100: #fbf3e7;
+  --color-cream-200: #f5e7d3;
+  --color-cream-300: #ecd9bd;
+
+  /* Розовые акценты: бейджи и мягкие подложки */
+  --color-blush-50: #fdf4f5;
+  --color-blush-100: #fbe4e6;
+  --color-blush-200: #f6ced3;
+  --color-blush-300: #f0b3bb;
+  --color-blush-400: #e4939c;
+  --color-blush-500: #d98a95;
+  --color-blush-600: #c26d79;
+  --color-blush-700: #a34b59;
+
+  /* Золотые акценты */
+  --color-gold-100: #f8eed2;
+  --color-gold-200: #f0dfae;
+  --color-gold-300: #e3c77b;
+  --color-gold-400: #d4b355;
+  --color-gold-500: #c9a227;
+  --color-gold-600: #a8831b;
+  --color-gold-700: #9c7b18;
+
+  /* Тёплые серые для текста */
+  --color-ink-300: #a3897c;
+  --color-ink-400: #8a6f62;
+  --color-ink-500: #6b544a;
+  --color-ink-700: #4a362e;
+  --color-ink-900: #33241d;
+  /* Базовый текст без оттенка: text-ink резолвится в самый тёмный тон палитры */
+  --color-ink: var(--color-ink-900);
+
+  /* Самый тёмный шоколад: hover тёмных кнопок и подложки */
+  --color-espresso: #241812;
+
+  /* Семантические поверхности и границы */
+  --color-surface: #ffffff;
+  --color-surface-muted: var(--color-cream-50);
+  --color-surface-sunken: var(--color-cream-100);
+  --color-surface-inverse: var(--color-espresso);
+
+  /* Приглушённый текст: подсказки, плейсхолдеры */
+  --color-muted: var(--color-ink-400);
+
+  --color-line-subtle: var(--color-cream-200);
+  --color-line: var(--color-cream-300);
+  --color-line-strong: var(--color-gold-500);
+
+  /* Статусы */
+  --color-success: #2f6b3a;
+  --color-success-soft: #e7f2e6;
+  --color-danger: #a52a2a;
+  --color-danger-hover: #8c2222;
+  --color-danger-soft: #fbe9e7;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fdf1d8;
+  --color-info: #35506b;
+  --color-info-soft: #e8eef5;
+
+  /* Фокус и скругления дизайн-системы */
+  --color-focus: var(--color-gold-600);
+
+  /* Скругления дизайн-системы */
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-panel: 1.75rem;
+
+  /* Тени */
+  --shadow-card: 0 1px 2px rgb(51 36 29 / 0.06), 0 8px 24px -12px rgb(51 36 29 / 0.18);
+  --shadow-raised: 0 2px 4px rgb(51 36 29 / 0.08), 0 18px 40px -16px rgb(51 36 29 / 0.25);
+  --shadow-pop: 0 24px 60px -20px rgb(51 36 29 / 0.35);
+
+  /* Шкала z-index */
+  --z-index-sticky: 30;
+  --z-index-drawer: 40;
+  --z-index-modal: 50;
+  --z-index-toast: 60;
+
+  /* Типографика: выразительные serif-заголовки и читаемый sans */
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+
+  --text-display-lg: clamp(2.75rem, 1.5rem + 4vw, 4.25rem);
+  --text-display-lg--line-height: 1.05;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display: clamp(2.25rem, 1.4rem + 3vw, 3.25rem);
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.015em;
+
+  --text-h1: clamp(1.875rem, 1.3rem + 2vw, 2.5rem);
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: -0.01em;
+
+  --text-h2: clamp(1.5rem, 1.15rem + 1.2vw, 2rem);
+  --text-h2--line-height: 1.2;
+
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.35;
+
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.6;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    color: var(--color-ink-900);
+    text-wrap: balance;
+  }
+
+  /* Единый видимый фокус с клавиатуры; скругление берём у самого элемента */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Уважаем системную настройку «меньше движения» */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Анимации микровзаимодействий (глушатся prefers-reduced-motion выше) */
+@theme {
+  --animate-reveal: reveal 0.5s ease-out both;
+  --animate-toast-in: toast-in 0.24s ease-out both;
+  --animate-drawer-in: drawer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
