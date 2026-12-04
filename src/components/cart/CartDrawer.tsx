@@ -11,7 +11,7 @@ import { cartCakesTotal, useCartStore, type CartItem } from "@/store/cart";
 // Границы массы и сроки берём точечными запросами по слагам корзины
 import { useCartProductIndex, weightBoundsOf } from "@/components/catalog/queries";
 import { usePublicSettings } from "@/app/order/queries";
-import { Drawer } from "./Drawer";
+import { Drawer } from "@/components/ui/Drawer";
 
 const WEIGHT_STEP = 0.5;
 

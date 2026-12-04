@@ -17,7 +17,7 @@ export function CartButton({ className }: { className?: string }) {
       href="/order"
       aria-label={visible ? `Корзина, позиций: ${count}` : "Корзина, пусто"}
       className={cn(
-        "text-ink-700 hover:bg-cream-200 hover:text-blush-700 relative inline-flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
+        "text-espresso hover:bg-cream-200 hover:text-blush-700 relative inline-flex h-10 w-10 items-center justify-center rounded-card transition-colors",
         className,
       )}
     >
@@ -25,7 +25,7 @@ export function CartButton({ className }: { className?: string }) {
       {visible ? (
         <span
           data-testid="cart-count"
-          className="bg-blush-500 -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-semibold text-white"
+          className="bg-blush-500 -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-micro font-semibold text-white"
         >
           {count}
         </span>

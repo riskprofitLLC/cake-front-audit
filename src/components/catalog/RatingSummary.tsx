@@ -16,12 +16,12 @@ export function RatingSummary({ reviews }: { reviews: ProductReview[] }) {
   }));
 
   return (
-    <div className="border-cream-200 flex flex-wrap items-center gap-[16px] rounded-xl border bg-white p-[16px]">
+    <div className="border-line-subtle flex flex-wrap items-center gap-panel rounded-card border bg-surface p-panel">
       <div className="text-center">
-        <p className="text-ink font-serif text-[32px] leading-none font-bold tabular-nums">
+        <p className="text-ink font-serif text-stat leading-none font-bold tabular-nums">
           {average}
         </p>
-        <p className="text-ink-400 mt-[4px] text-xs">
+        <p className="text-subtle mt-tightest text-xs">
           {reviews.length}{" "}
           {reviews.length === 1
             ? "отзыв"
@@ -30,11 +30,11 @@ export function RatingSummary({ reviews }: { reviews: ProductReview[] }) {
               : "отзывов"}
         </p>
       </div>
-      <ul className="grid flex-1 gap-[6px]">
+      <ul className="grid flex-1 gap-1.5">
         {counts.map((row) => (
-          <li key={row.star} className="flex items-center gap-[8px] text-xs">
-            <span className="text-ink-400 w-[24px]">{row.star} ★</span>
-            <span className="bg-cream-100 h-[6px] flex-1 overflow-hidden rounded-full">
+          <li key={row.star} className="flex items-center gap-tight text-xs">
+            <span className="text-subtle w-loose">{row.star} ★</span>
+            <span className="bg-surface-sunken h-1.5 flex-1 overflow-hidden rounded-full">
               <span
                 className="bg-gold-500 block h-full rounded-full"
                 style={{
@@ -44,7 +44,7 @@ export function RatingSummary({ reviews }: { reviews: ProductReview[] }) {
                 }}
               />
             </span>
-            <span className="text-ink-400 w-[24px] text-right tabular-nums">
+            <span className="text-subtle w-loose text-right tabular-nums">
               {row.count}
             </span>
           </li>

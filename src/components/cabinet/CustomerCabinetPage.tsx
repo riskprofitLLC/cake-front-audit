@@ -16,6 +16,36 @@ import { isUnauthorized } from "./sessionGuard";
 
 const MY_ORDERS_KEY = ["cabinet", "my-orders"];
 
+/** Скелетон списка заявок: повторяет форму карточки, чтобы не «прыгала» вёрстка */
+function OrdersSkeleton() {
+  return (
+    <div className="grid gap-4">
+      {[0, 1].map((index) => (
+        <Card key={index} className="grid gap-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="grid gap-2">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-4 w-40" variant="text" />
+            </div>
+            <Skeleton className="h-6 w-24" />
+          </div>
+          <Skeleton className="h-10 w-full" />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Skeleton className="h-4 w-full" variant="text" />
+            <Skeleton className="h-4 w-full" variant="text" />
+            <Skeleton className="h-4 w-full" variant="text" />
+            <Skeleton className="h-4 w-full" variant="text" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-28" />
+            <Skeleton className="h-9 w-36" />
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 /** Кабинет покупателя: список его заявок со статусами и суммами (F15) */
 export function CustomerCabinetPage() {
   const router = useRouter();
@@ -87,10 +117,7 @@ export function CustomerCabinetPage() {
       </div>
 
       {ordersQuery.isPending ? (
-        <div className="grid gap-4">
-          <Skeleton className="h-40 w-full" />
-          <Skeleton className="h-40 w-full" />
-        </div>
+        <OrdersSkeleton />
       ) : ordersQuery.isError ? (
         <EmptyState
           title="Не удалось загрузить заявки"

@@ -36,6 +36,9 @@ const rub = (value: number) => formatMoney(value).replace(/\u00a0/g, " ");
 const summary = () =>
   screen.getByText("Ваша заявка").closest("div") as HTMLElement;
 const submit = () => screen.getByRole("button", { name: "Отправить заявку" });
+// Кнопка мобильной нижней панели — на последнем шаге она отправляет форму
+const mobileSubmit = () =>
+  screen.getByRole("button", { name: "Отправить заявку и завершить" });
 // Кнопка перехода к следующему шагу чекаута
 const nextStep = () => screen.getByRole("button", { name: "Далее" });
 
@@ -211,6 +214,21 @@ describe("OrderForm", () => {
     expect(Number(params.get("number"))).toBeGreaterThan(1000);
 
     // Корзина чистится только после успешного ответа сервера
+    expect(useCartStore.getState().items).toHaveLength(0);
+  });
+
+  it("мобильная кнопка отправки работает на последнем шаге", async () => {
+    const user = await openOrder();
+    await goToConfirm(user);
+    await user.click(consent());
+
+    // Панель привязана к форме, а не висит рядом с ней
+    const button = mobileSubmit();
+    expect(button).toHaveAttribute("type", "submit");
+    expect(button.closest("form")).not.toBeNull();
+
+    await user.click(button);
+    await waitFor(() => expect(routerPush).toHaveBeenCalledTimes(1));
     expect(useCartStore.getState().items).toHaveLength(0);
   });
 

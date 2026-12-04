@@ -38,7 +38,7 @@ export function WeightPresets({
   if (presets.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-[8px]">
+    <div className="flex flex-wrap gap-tight">
       {presets.map((preset) => {
         const active = preset === valueKg;
         return (
@@ -48,10 +48,10 @@ export function WeightPresets({
             aria-pressed={active}
             onClick={() => onChange(preset)}
             className={cn(
-              "rounded-full border px-[12px] py-[6px] text-sm transition-colors",
+              "rounded-full border px-snug py-1.5 text-sm transition-colors",
               active
                 ? "border-gold-500 bg-gold-200/40 text-ink font-medium"
-                : "border-cream-300 text-ink hover:bg-cream-100 bg-white",
+                : "border-line text-ink hover:bg-surface-sunken bg-surface",
             )}
           >
             {preset} кг

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   OrganizationJsonLd,
   buildOrganizationData,
@@ -7,11 +7,18 @@ import {
 } from "./OrganizationJsonLd";
 import { ProductJsonLd, buildProductData, fetchProduct } from "./ProductJsonLd";
 import { mockSettings } from "@/lib/mock/fixtures";
+import { SITE_URL } from "./site";
 import type { ProductDetail } from "@/lib/api/types";
 import { server } from "../../../test/mswServer";
 import { render } from "@testing-library/react";
 
 /** JSON-LD разметка: сборка данных и гашение отказов API */
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
+
 
 const product: ProductDetail = {
   id: "p1",
@@ -42,8 +49,8 @@ describe("buildProductData", () => {
     expect(data["@type"]).toBe("Product");
     expect(data.name).toBe("Медовик классический");
     expect(data.category).toBe("Торты");
-    // В разметку идут только фото — видео отфильтровывается
-    expect(data.image).toEqual(["/mock/cake-1.svg"]);
+    // В разметку идут только фото — видео отфильтровывается; адреса абсолютные
+    expect(data.image).toEqual([`${SITE_URL}/mock/cake-1.svg`]);
     expect(data.offers).toMatchObject({
       price: "2200.00",
       priceCurrency: "RUB",
@@ -115,6 +122,27 @@ describe("fetchProduct и fetchPublicSettings", () => {
 
     await expect(fetchProduct("medovik")).resolves.toBeNull();
     await expect(fetchPublicSettings()).resolves.toBeNull();
+  });
+
+  it("в мок-режиме на сервере берут фикстуры вместо пустой разметки", async () => {
+    // На сервере MSW не работает: SSR-разметка должна всё равно содержать товар и адрес
+    vi.stubGlobal("window", undefined);
+    vi.resetModules();
+    const seo = await import("./ProductJsonLd");
+    const org = await import("./OrganizationJsonLd");
+
+    await expect(seo.fetchProduct("medovik")).resolves.toMatchObject({
+      slug: "medovik",
+    });
+    await expect(org.fetchPublicSettings()).resolves.toMatchObject({
+      pickupAddress: mockSettings.pickupAddress,
+    });
+  });
+
+  it("неизвестный слаг при обрыве связи остаётся без разметки", async () => {
+    server.use(http.get("/api/v1/products/:slug", () => HttpResponse.error()));
+
+    await expect(fetchProduct("no-such-cake")).resolves.toBeNull();
   });
 });
 

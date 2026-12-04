@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { EmptyStateIllustration } from "@/components/ui/EmptyStateIllustration";
 
 /** 500: сбой на странице — повтор попытки и связь с продавцом */
@@ -30,14 +30,13 @@ export default function Error({
         Страница не загрузилась по нашей вине. Попробуйте повторить — обычно
         это помогает. Если повторится, напишите продавцу в переписке на сайте.
       </p>
+      {/* Ссылка оформлена как кнопка: вложенный button внутри ссылки недопустим */}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Button type="button" onClick={() => reset()}>
           Повторить
         </Button>
-        <Link href="/cakes">
-          <Button type="button" variant="outline">
-            В каталог тортов
-          </Button>
+        <Link href="/cakes" className={buttonVariants({ variant: "outline" })}>
+          В каталог тортов
         </Link>
       </div>
     </main>

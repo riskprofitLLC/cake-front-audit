@@ -28,15 +28,18 @@
   --color-gold-700: #9c7b18;
 
   /* Тёплые серые для текста */
-  --color-ink-300: #a3897c;
-  --color-ink-400: #8a6f62;
-  --color-ink-500: #6b544a;
-  --color-ink-700: #4a362e;
-  --color-ink-900: #33241d;
-  /* Базовый текст без оттенка: text-ink резолвится в самый тёмный тон палитры */
-  --color-ink: var(--color-ink-900);
+  --color-subtle: #8a6f62;
+  --color-muted-tone: #6b544a;
 
-  /* Самый тёмный шоколад: hover тёмных кнопок и подложки */
+  /* Прежние тона палитры: оставлены для чужих разделов, витрина на них не строится */
+  --color-ink: var(--color-espresso);
+  --color-ink-300: #a3897c;
+  --color-ink-400: var(--color-subtle);
+  --color-ink-500: var(--color-muted-tone);
+  --color-ink-700: #4a362e;
+  --color-ink-900: var(--color-espresso);
+
+  /* Самый тёмный шоколад: основной текст, hover тёмных кнопок и подложки */
   --color-espresso: #241812;
 
   /* Семантические поверхности и границы */
@@ -45,8 +48,8 @@
   --color-surface-sunken: var(--color-cream-100);
   --color-surface-inverse: var(--color-espresso);
 
-  /* Приглушённый текст: подсказки, плейсхолдеры */
-  --color-muted: var(--color-ink-400);
+  /* Второй уровень текста — контраст AA на кремовых фонах */
+  --color-muted: var(--color-muted-tone);
 
   --color-line-subtle: var(--color-cream-200);
   --color-line: var(--color-cream-300);
@@ -66,10 +69,28 @@
   /* Фокус и скругления дизайн-системы */
   --color-focus: var(--color-gold-600);
 
+  /* Псевдонимы палитры витрины: тёплые основы и акценты одним именем */
+  --color-cream-light: var(--color-cream-50);
+  --color-cream-muted: var(--color-cream-100);
+  --color-blush-mist: var(--color-blush-100);
+  --color-blush-deep: var(--color-blush-700);
+  --color-accent: var(--color-blush-500);
+  --color-gold-deep: var(--color-gold-700);
+
   /* Скругления дизайн-системы */
   --radius-control: 0.75rem;
   --radius-card: 1.25rem;
   --radius-panel: 1.75rem;
+
+  /* Именованная шкала отступов витрины: вместо произвольных значений */
+  --spacing-tightest: 0.25rem;
+  --spacing-tight: 0.5rem;
+  --spacing-snug: 0.75rem;
+  --spacing-panel: 1rem;
+  --spacing-card: 1.25rem;
+  --spacing-loose: 1.5rem;
+  --spacing-loose-lg: 2rem;
+  --spacing-icon: 1rem;
 
   /* Тени */
   --shadow-card: 0 1px 2px rgb(51 36 29 / 0.06), 0 8px 24px -12px rgb(51 36 29 / 0.18);
@@ -108,6 +129,12 @@
 
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.45;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.4;
+  --text-price: 1.625rem;
+  --text-price--line-height: 1.15;
+  --text-stat: 2rem;
+  --text-stat--line-height: 1.1;
 }
 
 @layer base {
@@ -156,6 +183,11 @@
   --animate-toast-in: toast-in 0.24s ease-out both;
   --animate-drawer-in: drawer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.2s ease-out both;
+}
+
+/* Цены и любые цифры в колонках: равная ширина знаков */
+@utility money {
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes reveal {

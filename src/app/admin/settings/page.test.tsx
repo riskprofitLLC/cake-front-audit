@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -39,23 +39,27 @@ describe("AdminSettingsPage загрузка", () => {
     );
   });
 
-  it("показывает ошибку загрузки вместо формы", async () => {
+  it("ошибка загрузки даёт повторный запрос вместо совета обновить страницу", async () => {
+    let calls =  0;
     server.use(
-      http.get(`${BASE}/admin/settings`, () =>
-        HttpResponse.json({ message: "boom" }, { status: 500 }),
-      ),
+      http.get(`${BASE}/admin/settings`, () => {
+        calls +=  1;
+        return HttpResponse.json({ message: "boom" }, { status: 500 });
+      }),
     );
 
     renderWithProviders(<AdminSettingsPage />);
 
     expect(
-      await screen.findByText(
-        "Не удалось загрузить настройки. Обновите страницу.",
-      ),
+      await screen.findByText("Не удалось загрузить настройки"),
     ).toBeInTheDocument();
     expect(
       screen.queryByLabelText(/^Стоимость доставки/),
     ).not.toBeInTheDocument();
+
+    // «Повторить» уходит новым запросом настроек
+    await userEvent.click(screen.getByRole("button", { name: "Повторить" }));
+    await waitFor(() => expect(calls).toBeGreaterThan(1));
   });
 });
 

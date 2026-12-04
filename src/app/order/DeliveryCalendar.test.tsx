@@ -128,7 +128,7 @@ expect(screen.getByText(/\d{4}$/).textContent).toBe(before);
     expect(dayButton(minDate).className).toContain("bg-blush-500");
     // Недоступный день читаемым серым из палитры, а не cream-300
     const early = dayButton(addDays(minDate, -1));
-    expect(early.className).toContain("text-ink-400");
+    expect(early.className).toContain("text-subtle");
     expect(early.className).not.toContain("text-cream-300");
   });
 

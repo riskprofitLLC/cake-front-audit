@@ -39,23 +39,23 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3">
           <Link
             href="/"
-            className="text-ink-900 flex items-center gap-2 font-serif text-lg font-bold"
+            className="text-espresso flex items-center gap-2 font-serif text-lg font-bold"
           >
             <BrandMark className="text-blush-700 h-7 w-7" />
             Сладкая жизнь
           </Link>
-          <p className="text-ink-500 text-sm">
+          <p className="text-muted text-sm">
             Торты и десерты на заказ из натуральных ингредиентов. Цена за
             килограмм, ручная работа, индивидуальный декор.
           </p>
-          <p className="text-ink-500 text-sm">
+          <p className="text-muted text-sm">
             Заявку можно оформить в любое время — продавец свяжется с вами и
             согласует детали.
           </p>
         </div>
 
         <nav aria-label="Разделы витрины" className="flex flex-col gap-3">
-          <h2 className="text-ink-900 font-serif text-base font-semibold">
+          <h2 className="text-espresso font-serif text-base font-semibold">
             Витрина
           </h2>
           <ul className="flex flex-col gap-2 text-sm">
@@ -63,7 +63,7 @@ export function SiteFooter() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-ink-500 hover:text-blush-700"
+                  className="text-muted hover:text-blush-700"
                 >
                   {link.label}
                 </Link>
@@ -78,7 +78,7 @@ export function SiteFooter() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-ink-500 hover:text-blush-700"
+                  className="text-muted hover:text-blush-700"
                 >
                   {link.label}
                 </Link>
@@ -88,19 +88,19 @@ export function SiteFooter() {
         </nav>
 
         <div className="flex flex-col gap-3 text-sm">
-          <h2 className="text-ink-900 font-serif text-base font-semibold">
+          <h2 className="text-espresso font-serif text-base font-semibold">
             Самовывоз и доставка
           </h2>
           {data ? (
             <>
-              <p className="text-ink-500 flex items-start gap-2">
+              <p className="text-muted flex items-start gap-2">
                 <MapPin
                   className="text-blush-700 mt-0.5 h-4 w-4 shrink-0"
                   aria-hidden="true"
                 />
                 <span>{data.pickupAddress}</span>
               </p>
-              <p className="text-ink-500 flex items-start gap-2">
+              <p className="text-muted flex items-start gap-2">
                 <Truck
                   className="text-blush-700 mt-0.5 h-4 w-4 shrink-0"
                   aria-hidden="true"
@@ -108,7 +108,7 @@ export function SiteFooter() {
                 <span>Доставка — {formatMoney(data.deliveryPrice)}</span>
               </p>
               {data.deliverySlots.length > 0 ? (
-                <p className="text-ink-500 flex items-start gap-2">
+                <p className="text-muted flex items-start gap-2">
                   <Clock
                     className="text-blush-700 mt-0.5 h-4 w-4 shrink-0"
                     aria-hidden="true"
@@ -127,7 +127,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-line-subtle border-t">
-        <div className="text-ink-400 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs">
+        <div className="text-subtle mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs">
           <p>© {new Date().getFullYear()} Сладкая жизнь</p>
           <p>
             Онлайн-оплаты нет: предоплату и оплату при получении согласуете с

@@ -10,7 +10,8 @@ describe("StatusTimeline", () => {
   it("показывает текущий шаг и номер по пути заявки", () => {
     renderWithProviders(<StatusTimeline status="IN_PROGRESS" />);
 
-    expect(screen.getByText("В работе")).toBeInTheDocument();
+    // Текущий статус виден и подписью шага, и строкой итога таймлайна
+    expect(screen.getAllByText("В работе").length).toBeGreaterThan(1);
     expect(screen.getByText(/шаг 3 из 5/)).toBeInTheDocument();
     // Пройденные и предстоящие шаги перечислены подписями списка
     expect(screen.getByLabelText("Новая — пройден")).toBeInTheDocument();

@@ -8,7 +8,7 @@ describe("lib/api/env", () => {
     vi.resetModules();
   });
 
-  it("без заданного адреса берёт开发ный дефолт", async () => {
+  it("без заданного адреса берёт разработческий дефолт", async () => {
     vi.stubEnv("NEXT_PUBLIC_API_URL", undefined);
     const env = await import("./env");
     expect(env.API_BASE_URL).toBe("http://localhost:4100/api/v1");
@@ -23,6 +23,7 @@ describe("lib/api/env", () => {
 
 describe("resolveBaseUrl в трёх слоях", () => {
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
     vi.resetModules();
   });
@@ -71,10 +72,14 @@ describe("fetch-слой в live-режиме", () => {
     vi.stubEnv("NEXT_PUBLIC_API_MODE", "live");
     const http = await import("./http");
 
-    // Запрос уйдёт на абсолютный адрес бэкенда — MSW в этом режиме не нужен
-    await expect(
-      http.seoGet("/products/medovik"),
-    ).rejects.toThrow();
+    // Запрос сразу уходит в сетевой слой на абсолютный адрес бэкенда:
+    // подменяем fetch, чтобы тест не зависел от запущенного бэкенда
+    const spy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("бэкенд недоступен"));
+
+    await expect(http.seoGet("/products/medovik")).rejects.toThrow();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it("адаптер кабинета продавца в live работает напрямую", async () => {

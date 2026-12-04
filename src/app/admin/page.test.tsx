@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import AdminDashboardPage from "./page";
 import type { AdminOrderItem } from "@/lib/api/types";
 import { mockAdminOrders } from "@/lib/mock/fixtures";
+import { SEARCH_SCAN_LIMIT } from "@/components/admin/queries";
 import { server } from "../../../test/mswServer";
 import { renderWithProviders } from "../../../test/utils";
 
@@ -33,9 +34,23 @@ const confirmedNow = fixture({
   createdAt: new Date().toISOString(),
 });
 
-function serveOrders(items: AdminOrderItem[], total = items.length) {
+// Мок повторяет контракт: фильтр status и страницы page/limit на сервере
+function serveOrders(items: AdminOrderItem[], total?: number) {
   server.use(
-    http.get(`${BASE}/admin/orders`, () => HttpResponse.json({ items, total })),
+    http.get(`${BASE}/admin/orders`, ({ request }) => {
+      const url = new URL(request.url);
+      const status = url.searchParams.get("status");
+      const pageNum = Number(url.searchParams.get("page") ?? "1");
+      const limitNum = Number(url.searchParams.get("limit") ?? "10");
+      const filtered = status
+        ? items.filter((order) => order.status === status)
+        : items;
+      const start = (pageNum -  1) * limitNum;
+      return HttpResponse.json({
+        items: filtered.slice(start, start + limitNum),
+        total: total ?? filtered.length,
+      });
+    }),
   );
 }
 
@@ -68,6 +83,27 @@ describe("AdminDashboardPage загрузка", () => {
       await screen.findByText("Не удалось загрузить заявки"),
     ).toBeInTheDocument();
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+  });
+
+  it("ошибка загрузки даёт повторный запрос", async () => {
+    const user = userEvent.setup();
+    let calls =  0;
+    server.use(
+      http.get(`${BASE}/admin/orders`, () => {
+        calls +=  1;
+        if (calls ===  1) {
+          return HttpResponse.json({ message: "boom" }, { status: 500 });
+        }
+        return HttpResponse.json({ items: [doneNow], total:  1 });
+      }),
+    );
+
+    renderWithProviders(<AdminDashboardPage />);
+    await user.click(await screen.findByRole("button", { name: "Повторить" }));
+
+    // Повтор перезапрашивает список — таблица появляется
+    expect(await screen.findByText("№2001")).toBeInTheDocument();
+    expect(calls).toBeGreaterThan(1);
   });
 });
 
@@ -144,15 +180,67 @@ describe("AdminDashboardPage список", () => {
     expect(screen.getByText("№3010")).toBeInTheDocument();
   });
 
-  it("предупреждает,что список загружен одной страницей", async () => {
+  it("предупреждает, что список загружен одной страницей", async () => {
     serveOrders([doneNow], mockAdminOrders.length + 5);
 
     renderWithProviders(<AdminDashboardPage />);
 
     const warning = await screen.findByRole("status");
-    expect(warning).toHaveTextContent(/Показаны 1 заявок из \d+/);
+    expect(warning.textContent).toMatch(
+      /Сводка, выручка и график считаются по загруженным заявкам: \d+ из \d+/,
+    );
+  });
+
+  it("просит страницу и фильтр статуса у сервера, а не фильтрует всё на клиенте", async () => {
+    const user = userEvent.setup();
+    const searches: string[] = [];
+    server.use(
+      http.get(`${BASE}/admin/orders`, ({ request }) => {
+        searches.push(new URL(request.url).search);
+        return HttpResponse.json({ items: [doneNow], total:  1 });
+      }),
+    );
+
+    renderWithProviders(<AdminDashboardPage />);
+    await screen.findByText("№2001");
+
+    // Первая загрузка: страница списка и отдельно сводка для KPI и графика
+    expect(searches.some((search) => search.includes("page=1"))).toBe(true);
+    expect(searches.some((search) => search.includes("limit=200"))).toBe(true);
+
+    await user.click(screen.getByRole("tab", { name: /^Выполнена/ }));
+
+    // Таб статуса уходит параметром контракта
+    expect(searches.some((search) => search.includes("status=DONE"))).toBe(true);
   });
 });
+
+  it("предупреждает, что поиск идёт только по загруженному окну", async () => {
+    const user = userEvent.setup();
+    // Заявок больше окна поиска — фильтр на клиенте охватывает не все
+    serveOrders([doneNow], SEARCH_SCAN_LIMIT +  50);
+
+    renderWithProviders(<AdminDashboardPage />);
+    const search = await screen.findByRole("searchbox", {
+      name: "Поиск по номеру или имени",
+    });
+    await user.type(search, "2001");
+
+    expect(
+      await screen.findByText(new RegExp(`Поиск идёт по ${SEARCH_SCAN_LIMIT}`)),
+    ).toBeInTheDocument();
+  });
+
+  it("без заявок объясняет, откуда они появятся", async () => {
+    serveOrders([]);
+
+    renderWithProviders(<AdminDashboardPage />);
+
+    expect(await screen.findByText("Заявок пока нет")).toBeInTheDocument();
+    expect(
+      screen.getByText("Новые заявки из витрины появятся здесь автоматически."),
+    ).toBeInTheDocument();
+  });
 
 describe("AdminDashboardPage действия", () => {
   it("открывает детали заявки и закрывает их", async () => {

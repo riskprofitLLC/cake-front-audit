@@ -29,7 +29,7 @@ export function HowToOrderSection() {
       id="how-to-order"
       title="Как сделать заказ"
       subtitle="Четыре шага — и торт ваш. Оплата на сайте не требуется, всё согласуется с продавцом."
-      className="bg-cream-100"
+      tone="sunken"
       action={
         <Link
           href="/cakes"
@@ -53,7 +53,7 @@ export function HowToOrderSection() {
               <h3 className="mt-1 font-serif text-lg font-semibold">
                 {step.title}
               </h3>
-              <p className="text-ink-500 text-sm">{step.text}</p>
+              <p className="text-muted text-sm">{step.text}</p>
             </li>
           ))}
         </ol>

@@ -70,7 +70,16 @@ export default function AdminCategoriesPage() {
     return (
       <EmptyState
         title="Не удалось загрузить категории"
-        description="Обновите страницу или попробуйте позже."
+        description="Проверьте соединение и попробуйте снова."
+        action={
+          <Button
+            variant="outline"
+            type="button"
+            onClick={() => void categoriesQuery.refetch()}
+          >
+            Повторить
+          </Button>
+        }
       />
     );
   }

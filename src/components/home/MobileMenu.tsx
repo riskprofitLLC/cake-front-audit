@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/Button";
+import {
+  useModalFocus,
+  useScrollLock,
+} from "@/components/ui/overlayHelpers";
 import { useCustomerAuth } from "@/hooks/useCustomerAuth";
 import { cn } from "@/lib/utils/cn";
 import { CartButton } from "./CartButton";
 import { isNavLinkActive, navLinks } from "./navLinks";
-
-// Фокусируемые элементы панели: по ним ходит ловушка Tab
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const PANEL_ID = "mobile-menu-panel";
 
@@ -27,55 +27,11 @@ export function MobileMenu() {
     setOpen(false);
   }
   const panelRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
   const { isAuthenticated, hydrated } = useCustomerAuth();
 
-  useEffect(() => {
-    if (!open) return;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    // Страница под панелью не скроллится — запоминаем прежнее значение и возвращаем
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const focusable = () =>
-      Array.from(
-        panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ??
-          [],
-      );
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const items = focusable();
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-      if (
-        event.shiftKey &&
-        (active === first || !panelRef.current?.contains(active))
-      ) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && active === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    // Фокус на кнопке закрытия: первый шаг Tab уводит к пунктам меню
-    (closeRef.current ?? focusable()[0])?.focus();
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus();
-    };
-  }, [open]);
+  // Ловушка фокуса и блокировка скролла — общие хелперы оверлеев
+  useScrollLock(open);
+  useModalFocus(panelRef, open, () => setOpen(false));
 
   return (
     <div className="md:hidden">
@@ -107,15 +63,15 @@ export function MobileMenu() {
             className="bg-cream-50 absolute top-0 right-0 flex h-full w-72 max-w-[85%] flex-col gap-1 overflow-y-auto p-5 shadow-xl"
           >
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-ink-900 font-serif text-lg font-bold">
+              <span className="text-espresso font-serif text-lg font-bold">
                 Меню
               </span>
               <div className="flex items-center gap-1">
                 <CartButton />
                 <button
-                  ref={closeRef}
                   type="button"
                   aria-label="Закрыть меню"
+                  data-dialog-close="true"
                   onClick={() => setOpen(false)}
                   className={cn(
                     buttonVariants({ variant: "ghost", size: "sm" }),
@@ -128,7 +84,7 @@ export function MobileMenu() {
             </div>
 
             <nav
-              aria-label="Мобильное навигация"
+              aria-label="Мобильная навигация"
               className="flex flex-col gap-1"
             >
               {navLinks.map((link) => {
@@ -143,7 +99,7 @@ export function MobileMenu() {
                       "rounded-lg px-3 py-2.5 text-base transition-colors",
                       active
                         ? "bg-blush-100 text-blush-700 font-semibold"
-                        : "text-ink-700 hover:bg-cream-200",
+                        : "text-espresso hover:bg-cream-200",
                     )}
                   >
                     {link.label}

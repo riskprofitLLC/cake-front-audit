@@ -69,7 +69,7 @@ export function FaqSection() {
                   aria-controls={`faq-panel-${index}`}
                   id={`faq-trigger-${index}`}
                   onClick={() => setOpenIndex(open ? null : index)}
-                  className="text-ink-900 flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-serif text-base font-semibold"
+                  className="text-espresso flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-serif text-base font-semibold"
                 >
                   {item.q}
                   <ChevronDown
@@ -93,7 +93,7 @@ export function FaqSection() {
                 )}
               >
                 <div className="overflow-hidden">
-                  <p className="text-ink-500 px-5 pb-4 text-sm">{item.a}</p>
+                  <p className="text-muted px-5 pb-4 text-sm">{item.a}</p>
                 </div>
               </div>
             </div>

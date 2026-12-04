@@ -102,6 +102,16 @@ describe("MobileMenu: закрытие", () => {
 });
 
 describe("MobileMenu: ловушка фокуса", () => {
+  it("стартует на первом содержательном элементе, а не на крестике", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<MobileMenu />);
+
+    await user.click(screen.getByRole("button", { name: "Открыть меню" }));
+
+    // Крестик закрытия пропущен: фокус уходит на корзину в панели
+    expect(screen.getByRole("link", { name: /Корзина/ })).toHaveFocus();
+  });
+
   it("держит Tab внутри панели", async () => {
     const user = userEvent.setup();
     renderWithProviders(<MobileMenu />);

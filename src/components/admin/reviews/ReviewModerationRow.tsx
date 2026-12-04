@@ -41,7 +41,7 @@ export function ReviewModerationRow({ review }: { review: AdminReviewItem }) {
   });
 
   return (
-    <Card className="grid gap-3">
+    <Card className="grid max-w-3xl gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <RatingStarsDisplay rating={review.rating} />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
+import { buttonVariants } from "@/components/ui/Button";
 import { EmptyStateIllustration } from "@/components/ui/EmptyStateIllustration";
 
 export const metadata: Metadata = {
@@ -23,14 +23,13 @@ export default function NotFound() {
         Возможно, ссылка устарела или в адресе опечатка. Каталог тортов —
         по кнопке ниже, а вопросы можно задать продавцу в переписке.
       </p>
+      {/* Ссылки оформлены как кнопки: вложенный button внутри ссылки недопустим */}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link href="/cakes">
-          <Button type="button">Смотреть торты</Button>
+        <Link href="/cakes" className={buttonVariants()}>
+          Смотреть торты
         </Link>
-        <Link href="/">
-          <Button type="button" variant="outline">
-            На главную
-          </Button>
+        <Link href="/" className={buttonVariants({ variant: "outline" })}>
+          На главную
         </Link>
       </div>
     </main>

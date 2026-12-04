@@ -40,4 +40,55 @@ describe("Drawer", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.body.style.overflow).not.toBe("hidden");
   });
+
+  it("возвращает прокрутку и фокус на кнопку открытия после закрытия", async () => {
+    const user = userEvent.setup();
+    function OpenClose() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Открыть ящик
+          </button>
+          <Drawer open={open} onClose={() => setOpen(false)} title="Корзина">
+            <button type="button">Торт</button>
+          </Drawer>
+        </>
+      );
+    }
+    render(<OpenClose />);
+
+    const trigger = screen.getByRole("button", { name: "Открыть ящик" });
+    await user.click(trigger);
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.body.style.overflow).not.toBe("hidden");
+    expect(trigger).toHaveFocus();
+  });
+
+  it("держит Tab внутри панели по кругу", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    const drawer = screen.getByRole("dialog");
+    // Двадцать шагов Tab не должны вывести фокус за пределы панели
+    for (let step = 0; step < 20; step += 1) {
+      await user.tab();
+      expect(drawer.contains(document.activeElement)).toBe(true);
+    }
+  });
+
+  it("Shift+Tab вне панели возвращает фокус на последний элемент", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    // Фокус ушёл со страницы под панелью — ловушка заводит его обратно внутрь
+    (document.activeElement as HTMLElement | null)?.blur();
+    await user.tab({ shift: true });
+
+    const drawer = screen.getByRole("dialog");
+    expect(drawer.contains(document.activeElement)).toBe(true);
+  });
 });

@@ -8,19 +8,21 @@ import { z } from "zod";
 import { adminApi } from "@/lib/api/adminClient";
 import { useSellerAuth } from "@/store/sellerAuth";
 import { Button } from "@/components/ui/Button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/Card";
+import { Card, CardDescription } from "@/components/ui/Card";
 import { FieldError } from "@/components/ui/FieldError";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 
+// Логин продавца один на кондитерскую — берём из сида backend
+const SELLER_LOGIN = "seller";
+
 const loginSchema = z.object({
-  login: z.string().min(1, "Укажите логин"),
   password: z.string().min(1, "Введите пароль"),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
 
-/** Вход продавца по логину и паролю (F7) */
+/** Вход продавца по паролю (F7) */
 export function LoginForm() {
   const router = useRouter();
   const { setSession, isAuthenticated } = useSellerAuth();
@@ -32,7 +34,7 @@ export function LoginForm() {
     formState: { errors, isSubmitting },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { login: "", password: "" },
+    defaultValues: { password: "" },
   });
 
   // Уже вошёл — сразу в кабинет
@@ -43,7 +45,11 @@ export function LoginForm() {
   async function submit(values: LoginForm) {
     setFormError(null);
     try {
-      const { data } = await adminApi.post("/auth/login", values);
+      // Контракт входа не меняем — логин подставляем константой
+      const { data } = await adminApi.post("/auth/login", {
+        login: SELLER_LOGIN,
+        ...values,
+      });
       setSession(data.accessToken, data.user);
       router.replace("/admin");
     } catch (error) {
@@ -52,7 +58,7 @@ export function LoginForm() {
       // Контракт отвечает 401 Invalid credentials на неверную пару
       setFormError(
         status === 401
-          ? "Неверный логин или пароль"
+          ? "Неверный пароль"
           : "Не удалось войти. Попробуйте ещё раз.",
       );
     }
@@ -61,22 +67,18 @@ export function LoginForm() {
   return (
     <div className="mx-auto w-full max-w-md px-4 py-12">
       <Card>
-        <CardTitle>Кабинет продавца</CardTitle>
+        {/* Страница входа показывается без оболочки кабинета — h1 здесь свой */}
+        <h1 className="font-serif text-h3 font-semibold text-espresso">
+          Кабинет продавца
+        </h1>
         <CardDescription>
-          Вход по логину и паролю — только для владельца кондитерской.
+          Вход по паролю — только для владельца кондитерской.
         </CardDescription>
         <form
           className="mt-6 grid gap-4"
           noValidate
           onSubmit={handleSubmit(submit)}
         >
-          <div>
-            <Label htmlFor="login" required>
-              Логин
-            </Label>
-            <Input id="login" autoComplete="username" {...register("login")} />
-            <FieldError message={errors.login?.message} />
-          </div>
           <div>
             <Label htmlFor="password" required>
               Пароль

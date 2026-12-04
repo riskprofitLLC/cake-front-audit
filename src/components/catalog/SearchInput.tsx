@@ -17,7 +17,7 @@ export function SearchInput({
     <div className="relative">
       <Search
         aria-hidden="true"
-        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle"
       />
       <Input
         type="search"
@@ -32,7 +32,7 @@ export function SearchInput({
           type="button"
           onClick={() => onChange("")}
           aria-label="Очистить поиск"
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-400 hover:bg-cream-200 hover:text-ink-700"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-subtle hover:bg-cream-200 hover:text-espresso"
         >
           <X className="h-4 w-4" />
         </button>

@@ -26,6 +26,21 @@ async function openCatalog(expectedTotal = PUBLISHED_TOTAL) {
   return user;
 }
 
+describe("CatalogView ошибка загрузки", () => {
+  it("показывает причину и кнопку «Повторить» вместо пустого экрана", async () => {
+    server.use(http.get("/api/v1/products", () => HttpResponse.error()));
+
+    renderWithProviders(<CatalogView />);
+
+    expect(
+      await screen.findByText("Каталог не загрузился"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Повторить" }),
+    ).toBeInTheDocument();
+  });
+});
+
 describe("CatalogView", () => {
   it("показывает все опубликованные товары и счётчик найденного", async () => {
     await openCatalog();

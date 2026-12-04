@@ -16,6 +16,8 @@ const uploads = vi.hoisted(() => ({
 vi.mock("./queries", () => ({
   useUploadFile: () => ({ mutateAsync: uploads.file, isPending: false }),
   useAttachOrderPhoto: () => ({ mutateAsync: uploads.attach, isPending: false }),
+  // Статус в деталях заявки меняется тем же хуком, что и в таблице
+  useUpdateOrderStatus: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 // Контракт: POST /admin/orders/:id/photos принимает сам файл, поэтому

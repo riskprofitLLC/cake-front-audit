@@ -61,7 +61,7 @@ export function CustomerChatPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
-      <h1 className="font-serif text-3xl font-semibold">Переписка с кондитерской</h1>
+      <h1 className="font-serif text-h1">Переписка с кондитерской</h1>
       <p className="mt-2 text-sm text-ink-500">
         Один диалог на ваш аккаунт{customer?.email ? ` (${customer.email})` : ""} —
         вопросы по торту, надписи и доставке. Ответы продавца появятся здесь же.
@@ -71,6 +71,7 @@ export function CustomerChatPage() {
         <div className="min-h-0 flex-1">
           {messagesQuery.isPending ? (
             <div className="grid gap-3 p-4">
+              <Skeleton className="mx-auto h-3 w-24" variant="text" />
               <Skeleton className="h-12 w-2/3" />
               <Skeleton className="h-16 w-1/2 justify-self-end" />
               <Skeleton className="h-12 w-2/3" />

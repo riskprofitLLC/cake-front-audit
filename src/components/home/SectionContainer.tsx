@@ -1,12 +1,22 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
-/** Единая обёртка секции главной: якорь, заголовок и отступы */
+/** Фон секции: чередуем, чтобы главная читалась ритмом полос */
+type SectionTone = "plain" | "sunken" | "blush";
+
+const TONES: Record<SectionTone, string> = {
+  plain: "",
+  sunken: "bg-surface-sunken",
+  blush: "bg-blush-mist",
+};
+
+/** Единая обёртка секции главной: якорь, заголовок, отступы и фон полосой */
 export function SectionContainer({
   id,
   title,
   subtitle,
   action,
+  tone = "plain",
   className,
   children,
 }: {
@@ -14,26 +24,35 @@ export function SectionContainer({
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  tone?: SectionTone;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <section
       id={id}
-      className={cn("mx-auto w-full max-w-6xl px-4 py-12 sm:py-16", className)}
+      className={cn(
+        "border-line-subtle border-y",
+        TONES[tone],
+        className,
+      )}
     >
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-ink-900 text-h2 font-serif font-bold text-balance">
-            {title}
-          </h2>
-          {subtitle ? (
-            <p className="text-muted text-lead mt-2 max-w-2xl">{subtitle}</p>
-          ) : null}
+      <div className="mx-auto w-full max-w-6xl px-panel py-loose sm:py-loose-lg">
+        <div className="flex flex-wrap items-end justify-between gap-snug">
+          <div>
+            <h2 className="text-espresso font-serif text-h2 font-bold text-balance">
+              {title}
+            </h2>
+            {subtitle ? (
+              <p className="text-muted mt-tight max-w-prose text-lead">
+                {subtitle}
+              </p>
+            ) : null}
+          </div>
+          {action}
         </div>
-        {action}
+        <div className="mt-loose">{children}</div>
       </div>
-      <div className="mt-8">{children}</div>
     </section>
   );
 }

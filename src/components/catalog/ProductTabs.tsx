@@ -16,11 +16,11 @@ export function ProductTabs({ items }: { items: ProductTabItem[] }) {
   const active = items.find((item) => item.value === value) ?? items[0];
 
   return (
-    <div className="grid gap-[12px]">
+    <div className="grid gap-snug">
       <div
         role="tablist"
         aria-label="Описание и характеристики"
-        className="flex flex-wrap gap-[8px]"
+        className="flex flex-wrap gap-tight"
       >
         {items.map((item) => {
           const selected = item.value === active?.value;
@@ -34,10 +34,10 @@ export function ProductTabs({ items }: { items: ProductTabItem[] }) {
               aria-controls={`${baseId}-${item.value}-panel`}
               onClick={() => setValue(item.value)}
               className={cn(
-                "rounded-full border px-[14px] py-[6px] text-sm transition-colors",
+                "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
                 selected
                   ? "border-gold-500 bg-gold-200/40 text-ink font-medium"
-                  : "border-cream-300 text-ink hover:bg-cream-100 bg-white",
+                  : "border-line text-ink hover:bg-surface-sunken bg-surface",
               )}
             >
               {item.label}
@@ -50,7 +50,7 @@ export function ProductTabs({ items }: { items: ProductTabItem[] }) {
           role="tabpanel"
           id={`${baseId}-${active.value}-panel`}
           aria-labelledby={`${baseId}-${active.value}-tab`}
-          className="border-cream-300 text-ink rounded-xl border bg-white p-[16px] text-sm"
+          className="border-line text-ink rounded-card border bg-surface p-panel text-sm"
         >
           {active.content}
         </div>

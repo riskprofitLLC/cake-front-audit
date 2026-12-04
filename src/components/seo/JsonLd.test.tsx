@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
 import {
   OrganizationJsonLd,
@@ -10,6 +10,12 @@ import { ProductJsonLd, buildProductData, fetchProduct } from "./ProductJsonLd";
 import { server } from "../../../test/mswServer";
 
 /** JSON-LD разметка: отказ API не должен ронять страницу (регрессия HTTP 500) */
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
+
 
 function readJsonLd(container: HTMLElement): Record<string, unknown> | null {
   const script = container.querySelector('script[type="application/ld+json"]');
@@ -32,10 +38,15 @@ describe("fetchProduct", () => {
     await expect(fetchProduct("no-such-cake")).resolves.toBeNull();
   });
 
-  it("гасит недоступность бэкенда в null", async () => {
-    server.use(http.get("/api/v1/products/:slug", () => HttpResponse.error()));
+  it("в мок-режиме на сервере отдаёт фикстуру товара без запроса", async () => {
+    // На сервере MSW не работает и бэкенда может не быть — разметка берёт фикстуры
+    vi.stubGlobal("window", undefined);
+    vi.resetModules();
+    const { fetchProduct: serverFetch } = await import("./ProductJsonLd");
 
-    await expect(fetchProduct("medovik")).resolves.toBeNull();
+    await expect(serverFetch("medovik")).resolves.toMatchObject({
+      slug: "medovik",
+    });
   });
 });
 
@@ -46,10 +57,15 @@ describe("fetchPublicSettings", () => {
     });
   });
 
-  it("гасит отказ бэкенда в null", async () => {
-    server.use(http.get("/api/v1/settings/public", () => HttpResponse.error()));
+  it("в мок-режиме на сервере отдаёт фикстуры настроек без запроса", async () => {
+    // Без фикстур главная уезжала бы в SSR без адреса самовывоза
+    vi.stubGlobal("window", undefined);
+    vi.resetModules();
+    const { fetchPublicSettings: serverFetch } = await import("./OrganizationJsonLd");
 
-    await expect(fetchPublicSettings()).resolves.toBeNull();
+    await expect(serverFetch()).resolves.toMatchObject({
+      pickupAddress: expect.stringContaining("Москва"),
+    });
   });
 });
 

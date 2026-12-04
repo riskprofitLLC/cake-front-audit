@@ -7,6 +7,8 @@ import { server } from "../../../test/mswServer";
 import {
   useAdminCategories,
   useAdminOrders,
+  useAdminOrdersSummary,
+  useAdminStatusCounts,
   useAdminProducts,
   useAdminSettings,
   useArchiveProduct,
@@ -21,6 +23,7 @@ import {
   useUpdateProduct,
   useUploadFile,
 } from "./queries";
+import { mockAdminOrders } from "@/lib/mock/fixtures";
 import { createTestQueryClient } from "../../../test/utils";
 
 /** Хуки кабинета поверх контракта: запросы и мутации со сбросом кэша */
@@ -66,14 +69,72 @@ describe("queries кабинета", () => {
     expect(result.current.data?.items.length).toBeGreaterThan(0);
   });
 
-  it("умеет дополнять опции запроса заявок", () => {
+  it("отдаёт фильтр статуса и страницу заявок на сервер", async () => {
+    const searches: string[] = [];
+    server.use(
+      http.get(`${BASE}/admin/orders`, ({ request }) => {
+        searches.push(new URL(request.url).search);
+        return HttpResponse.json({ items: [], total:  0 });
+      }),
+    );
     const { wrapper } = setup();
-    const { result } = renderHook(() => useAdminOrders({ enabled: false }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useAdminOrders({ status: "NEW", page:  2 }),
+      { wrapper },
+    );
 
-    expect(result.current.fetchStatus).toBe("idle");
-    expect(result.current.data).toBeUndefined();
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    // Контракт: status и page уходят параметрами, страница — с лимитом списка
+    expect(searches[0]).toContain("status=NEW");
+    expect(searches[0]).toContain("page=2");
+    expect(searches[0]).toContain("limit=10");
+  });
+
+  it("считает счётчики статусов по total ответа с limit=1", async () => {
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useAdminStatusCounts(), { wrapper });
+
+    await waitFor(() =>
+      expect(result.current.every((entry) => entry.isSuccess)).toBe(true),
+    );
+    // В фикстурах по одной заявке на каждый статус
+    expect(result.current.map((entry) => entry.data)).toEqual([1,  1,  1,  1,  1,  1]);
+  });
+
+  it("счётчик статуса считает по items, если сервер не отдал total", async () => {
+    const { wrapper } = setup();
+    server.use(
+      http.get(`${BASE}/admin/orders`, ({ request }) => {
+        const status = new URL(request.url).searchParams.get("status");
+        // Ответ без total — контракт его обещает, но полагаться нельзя
+        const items = mockAdminOrders.filter((order) => order.status === status);
+        return HttpResponse.json({ items });
+      }),
+    );
+    const { result } = renderHook(() => useAdminStatusCounts(), { wrapper });
+
+    await waitFor(() =>
+      expect(result.current.every((entry) => entry.isSuccess)).toBe(true),
+    );
+    // В фикстурах по одной заявке на каждый статус — total не понадобился
+    expect(result.current.map((entry) => entry.data)).toEqual([
+      1,  1,  1,  1,  1,  1,
+    ]);
+  });
+
+  it("берёт сводку заявок предельной страницей для KPI и графика", async () => {
+    const searches: string[] = [];
+    server.use(
+      http.get(`${BASE}/admin/orders`, ({ request }) => {
+        searches.push(new URL(request.url).search);
+        return HttpResponse.json({ items: [], total:  0 });
+      }),
+    );
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useAdminOrdersSummary(), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(searches[0]).toContain("limit=200");
   });
 
   it("меняет статус заявки и сбрасывает кэш списка", async () => {

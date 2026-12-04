@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { getApiErrorMessage } from "@/lib/api/client";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Card, CardTitle } from "@/components/ui/Card";
 import { FieldError } from "@/components/ui/FieldError";
 import { Input } from "@/components/ui/Input";
@@ -39,12 +40,19 @@ export default function AdminSettingsPage() {
 
   if (settingsQuery.isError || !settingsQuery.data) {
     return (
-      <Card>
-        <CardTitle>Настройки</CardTitle>
-        <p className="text-muted mt-2 text-sm">
-          Не удалось загрузить настройки. Обновите страницу.
-        </p>
-      </Card>
+      <EmptyState
+        title="Не удалось загрузить настройки"
+        description="Проверьте соединение и попробуйте снова."
+        action={
+          <Button
+            variant="outline"
+            type="button"
+            onClick={() => void settingsQuery.refetch()}
+          >
+            Повторить
+          </Button>
+        }
+      />
     );
   }
 

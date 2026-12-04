@@ -85,6 +85,7 @@ export function ReviewsSection() {
   return (
     <SectionContainer
       id="reviews"
+      tone="blush"
       title="Отзывы покупателей"
       subtitle="Публикуем только отзывы о полученных заказах — их проверяет продавец."
     >
@@ -96,23 +97,24 @@ export function ReviewsSection() {
         </div>
       ) : data && data.length > 0 ? (
         <>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Лента-мasonry: карточки разной высоты не оставляют пустоты сетки */}
+          <div className="columns-1 gap-loose sm:columns-2 lg:columns-3 [&>figure]:mb-loose [&>figure]:break-inside-avoid">
             {data.map((review) => (
               <figure
                 key={review.id}
-                className="border-line-subtle rounded-card bg-surface shadow-card flex flex-col gap-3 border p-5"
+                className="border-line-subtle rounded-card bg-surface shadow-card flex flex-col gap-snug border p-card"
               >
                 <Quote className="text-blush-700 h-6 w-6" aria-hidden="true" />
-                <blockquote className="text-ink-500 text-sm">
+                <blockquote className="text-espresso text-sm">
                   {review.text}
                 </blockquote>
-                <figcaption className="text-ink-400 mt-1 flex items-center justify-between gap-3 text-xs">
+                <figcaption className="mt-tightest flex items-center justify-between gap-snug text-xs text-subtle">
                   <span className="font-medium">{review.customerName}</span>
                   <Rating value={review.rating} />
                 </figcaption>
                 <Link
                   href="/cakes"
-                  className="text-blush-700 hover :underline text-xs font-medium"
+                  className="text-blush-700 hover:underline text-xs font-medium"
                 >
                   {review.productTitle}
                 </Link>
@@ -120,12 +122,12 @@ export function ReviewsSection() {
             ))}
           </div>
           {/* Честная подпись: показываем не все отзывы, а отзывы о товарах подборки */}
-          <p className="text-ink-400 mt-6 text-center text-xs">
+          <p className="mt-loose text-center text-xs text-subtle">
             Показываем отзывы о товарах из подборки витрины. Отзывы каждого
             торта — в его карточке в{" "}
             <Link
               href="/cakes"
-              className="text-blush-700 hover :underline font-medium"
+              className="text-blush-700 hover:underline font-medium"
             >
               каталоге
             </Link>
@@ -134,7 +136,7 @@ export function ReviewsSection() {
         </>
       ) : (
         // Заглушка пока никто не оставил одобренный отзыв
-        <p className="border-line bg-cream-100/60 text-ink-500 rounded-card border border-dashed px-6 py-12 text-center text-sm">
+        <p className="text-muted rounded-card border border-line border-dashed bg-surface px-panel py-loose text-center text-sm">
           Отзывов пока нет — первым напишите вы после получения заказа.
         </p>
       )}

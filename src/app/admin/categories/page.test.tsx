@@ -76,6 +76,26 @@ describe("AdminCategoriesPage загрузка", () => {
       await screen.findByText("Не удалось загрузить категории"),
     ).toBeInTheDocument();
   });
+
+  it("ошибка загрузки даёт повторный запрос", async () => {
+    const user = userEvent.setup();
+    let calls =  0;
+    server.use(
+      http.get(`${BASE}/admin/categories`, () => {
+        calls +=  1;
+        if (calls ===  1) {
+          return HttpResponse.json({ message: "boom" }, { status: 500 });
+        }
+        return HttpResponse.json(mockCategories);
+      }),
+    );
+
+    renderWithProviders(<AdminCategoriesPage />);
+    await user.click(await screen.findByRole("button", { name: "Повторить" }));
+
+    expect(await screen.findByText(mockCategories[0].title)).toBeInTheDocument();
+    expect(calls).toBeGreaterThan(1);
+  });
 });
 
 describe("AdminCategoriesPage список", () => {

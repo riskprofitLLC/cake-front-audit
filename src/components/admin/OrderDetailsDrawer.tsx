@@ -7,6 +7,7 @@ import { formatMoney, toNumber } from "@/lib/utils/money";
 import { useToast } from "@/components/ui/Toast";
 import { Drawer } from "@/components/ui/Drawer";
 import { useAttachOrderPhoto } from "./queries";
+import { StatusSelect } from "./StatusSelect";
 import { CONTACT_METHOD_LABELS, DELIVERY_METHOD_LABELS } from "./statusMeta";
 import type { AdminOrderItem } from "@/lib/api/types";
 
@@ -58,6 +59,10 @@ export function OrderDetailsDrawer({
         <div className="grid gap-1.5 text-sm">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={order.status} />
+          </div>
+          {/* Статус меняется и из таблицы, и из деталей — по одной таблице переходов */}
+          <div className="max-w-56">
+            <StatusSelect orderId={order.id} status={order.status} />
           </div>
           <p>
             <span className="text-muted">Клиент: </span>

@@ -1,10 +1,11 @@
 "use client";
 
 import {
+  keepPreviousData,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
-  type UseQueryOptions,
 } from "@tanstack/react-query";
 import { adminApi, postForm } from "@/lib/api/adminClient";
 import type {
@@ -18,28 +19,78 @@ import type {
   PublicSettings,
   UploadResponse,
 } from "@/lib/api/types";
+import { ORDER_STATUSES } from "./statusMeta";
 
 /** Хуки кабинета продавца поверх контракта /admin (F7–F10) */
 
-// Контракт не отдаёт поиск и агрегаты по заявкам — забираем страницу побольше
-// и фильтруем/считаем на клиенте.
-export const ORDERS_LIMIT = 200;
+// Контракт отдаёт status/page/limit, поэтому список заявок фильтруется и
+// листается на сервере. Поиска в контракте нет — при активном запросе
+// забираем страницу побольше и фильтруем уже её (см. SEARCH_SCAN_LIMIT).
+export const ORDERS_PAGE_SIZE = 10;
+export const SEARCH_SCAN_LIMIT = 100;
+// Сводка KPI и графику нужны все заявки окна: агрегатов контракт не отдаёт,
+// поэтому берём ограниченную страницу и честно подписываем её границу.
+export const ORDERS_SUMMARY_LIMIT = 200;
 
-export function useAdminOrders(
-  options?: Omit<UseQueryOptions<Page<AdminOrderItem>>, "queryKey" | "queryFn">,
-) {
+export interface AdminOrdersParams {
+  /** Фильтр статуса контракта; без него сервер отдаёт все заявки */
+  status?: OrderStatus;
+  /** Номер страницы; без него запрос идёт как «окно для поиска» */
+  page?: number;
+}
+
+export function useAdminOrders(params?: AdminOrdersParams) {
+  const status = params?.status;
+  const page = params?.page;
   return useQuery({
-    queryKey: ["admin", "orders"],
+    queryKey: ["admin", "orders", { status: status ?? null, page: page ?? null }],
     queryFn: async () => {
       const { data } = await adminApi.get<Page<AdminOrderItem>>(
         "/admin/orders",
         {
-          params: { page: 1, limit: ORDERS_LIMIT },
+          params: {
+            ...(status ? { status } : {}),
+            ...(page ? { page } : {}),
+            limit: page ? ORDERS_PAGE_SIZE : SEARCH_SCAN_LIMIT,
+          },
         },
       );
       return data;
     },
-    ...options,
+    // Переключение таба и листание не должны мигать скелетоном
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Сводка для KPI-карточек и мини-графика: одна страница предельного размера */
+export function useAdminOrdersSummary() {
+  return useQuery({
+    queryKey: ["admin", "orders", "summary"],
+    queryFn: async () => {
+      const { data } = await adminApi.get<Page<AdminOrderItem>>(
+        "/admin/orders",
+        { params: { limit: ORDERS_SUMMARY_LIMIT } },
+      );
+      return data;
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Точные счётчики по статусам: total у ответа с limit=1 (нужно при >200 заявках) */
+export function useAdminStatusCounts(enabled = true) {
+  return useQueries({
+    queries: ORDER_STATUSES.map((status) => ({
+      queryKey: ["admin", "orders", "count", status],
+      queryFn: async () => {
+        const { data } = await adminApi.get<Page<AdminOrderItem>>(
+          "/admin/orders",
+          { params: { status, limit: 1 } },
+        );
+        return data.total ?? data.items.length;
+      },
+      enabled,
+    })),
   });
 }
 
@@ -81,6 +132,10 @@ export function useAttachOrderPhoto() {
   });
 }
 
+// Контракт товаров не отдаёт поиск и фильтры — страница каталога грузит одну
+// страницу предельного размера и фильтрует её на клиенте (вопрос оператору).
+export const ADMIN_PRODUCTS_LIMIT = 200;
+
 export function useAdminProducts() {
   return useQuery({
     queryKey: ["admin", "products"],
@@ -88,7 +143,7 @@ export function useAdminProducts() {
       const { data } = await adminApi.get<Page<AdminProductCard>>(
         "/admin/products",
         {
-          params: { page: 1, limit: ORDERS_LIMIT, includeUnpublished: true },
+          params: { page: 1, limit: ADMIN_PRODUCTS_LIMIT, includeUnpublished: true },
         },
       );
       return data;

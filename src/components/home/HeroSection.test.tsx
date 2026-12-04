@@ -41,6 +41,35 @@ describe("HeroSection", () => {
   });
 });
 
+describe("HeroSection: ритм первого экрана", () => {
+  it("не центрирует текст по колонке с фото и держит малый верхний отступ", () => {
+    const { container } = renderWithProviders(<HeroSection />);
+
+    // Сетка hero: без items-center текст не отъезжает от шапки к низу секции
+    const grid = container.querySelector("section div.grid");
+    expect(grid).not.toBeNull();
+    expect(grid?.className).toContain("pt-card");
+    expect(grid?.className).not.toContain("items-center");
+  });
+});
+
+describe("HeroSection композиция", () => {
+  it("собирает первый экран из фото каталога, а не из одного рисунка", async () => {
+    renderWithProviders(<HeroSection />);
+
+    // Главная карточка композиции — ссылка на товар из каталога
+    await waitFor(() =>
+      expect(
+        screen.getByRole("link", { name: /Медовик классический/ }),
+      ).toHaveAttribute("href", "/cakes/medovik"),
+    );
+    // Рядом — ещё две карточки той же подборки
+    expect(
+      screen.getByRole("link", { name: /Наполеон/ }),
+    ).toBeInTheDocument();
+  });
+});
+
 describe("HeroSection: пустой каталог", () => {
   it("на пустом каталоге показывает прочерк и скелетоны вместо чисел", async () => {
     server.use(

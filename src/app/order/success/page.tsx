@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CalendarClock, MessageCircle, Phone } from "lucide-react";
+import { CalendarClock, Cake, MessageCircle, Phone } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { AskQuestionLink } from "@/components/catalog/AskQuestionLink";
@@ -31,10 +31,10 @@ function SuccessFallback() {
 function MissingOrder() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-16 text-center">
-      <h1 className="text-ink-900 font-serif text-3xl font-bold sm:text-4xl">
+      <h1 className="text-espresso font-serif text-3xl font-bold sm:text-4xl">
         Заявка не найдена
       </h1>
-      <p className="text-ink-500 mt-4">
+      <p className="text-muted mt-4">
         Похоже, страница открыта напрямую или ссылка устарела. Номер заявки есть
         в письме, которое мы отправили на ваш email.
       </p>
@@ -58,14 +58,6 @@ function SuccessContent() {
   const number = params.get("number");
   const total = params.get("total");
   const prepay = params.get("prepay");
-  // Появление карточки рисуем переходом — его гасит prefers-reduced-motion
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setShown(true), 30);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   if (!number) return <MissingOrder />;
 
   const totalNum = Number(total);
@@ -77,49 +69,38 @@ function SuccessContent() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-16">
-      <div
-        className={
-          "grid justify-items-center gap-[18px] text-center transition-all " +
-          "duration-[900ms] ease-out " +
-          (shown
-            ? "translate-y-[0px] scale-[1] opacity-[1]"
-            : "translate-y-[6px] scale-[.9] opacity-[0]")
-        }
-      >
+      {/* Появление карточки — CSS-анимация токена, её гасит prefers-reduced-motion */}
+      <div className="animate-reveal grid justify-items-center gap-loose text-center">
         <span
           aria-hidden="true"
-          className={
-            "flex h-[72px] w-[72px] items-center justify-center rounded-full " +
-            "bg-gold-200 text-[32px] transition-transform duration-[900ms] ease-out " +
-            (shown ? "scale-[1]" : "scale-[.6]")
-          }
+          className="bg-gold-200 text-blush-deep flex h-18 w-18 items-center justify-center rounded-full"
         >
-          🎂
+          <Cake className="h-icon w-icon" />
         </span>
-        <h1 className="text-ink font-serif text-[32px] font-bold text-balance sm:text-[40px]">
+        <h1 className="text-espresso font-serif text-h1 font-bold text-balance">
           Заявка принята
         </h1>
-        <p className="text-ink-400 text-sm">Номер заявки</p>
-        <p className="text-blush-700 font-serif text-[40px] leading-none font-bold tabular-nums">
+        <p className="text-subtle text-sm">Номер заявки</p>
+        <p className="money text-blush-deep font-serif text-stat leading-none font-bold">
           {number}
         </p>
       </div>
 
       {total ? (
-        <dl className="border-cream-200 mx-auto mt-[28px] grid max-w-sm gap-[10px] rounded-xl border bg-white p-[20px] text-sm">
-          <div className="flex justify-between gap-[16px]">
-            <dt className="text-ink-400">Итого</dt>
+        <dl className="border-line-subtle mx-auto mt-loose grid max-w-sm gap-snug rounded-card border bg-surface p-card text-sm">
+          <div className="flex justify-between gap-snug">
+            <dt className="text-subtle">Итого</dt>
             <dd className="font-medium">{formatMoney(Number(total))}</dd>
           </div>
           {prepay ? (
-            <div className="flex justify-between gap-[16px]">
-              <dt className="text-ink-400">Предоплата (ориентир)</dt>
+            <div className="flex justify-between gap-snug">
+              <dt className="text-subtle">Предоплата (ориентир)</dt>
               <dd className="font-medium">{formatMoney(Number(prepay))}</dd>
             </div>
           ) : null}
           {rest !== null ? (
-            <div className="border-cream-200 flex justify-between gap-[16px] border-t pt-[10px]">
-              <dt className="text-ink-400">Остаток при получении</dt>
+            <div className="border-line-subtle flex justify-between gap-snug border-t pt-2.5">
+              <dt className="text-subtle">Остаток при получении</dt>
               <dd className="font-medium">{formatMoney(rest)}</dd>
             </div>
           ) : null}
@@ -127,13 +108,13 @@ function SuccessContent() {
       ) : null}
 
       {/* Дальнейшие шаги без выдуманных сроков: только то, что обещано клиенту */}
-      <section className="mx-auto mt-[28px] max-w-md text-left">
+      <section className="mx-auto mt-7 max-w-md text-left">
         <h2 className="font-serif text-lg font-semibold">Что дальше</h2>
-        <ol className="mt-[12px] grid gap-[10px]">
-          <li className="border-cream-200 flex gap-[12px] rounded-xl border bg-white p-[14px] text-sm">
+        <ol className="mt-snug grid gap-2.5">
+          <li className="border-line-subtle flex gap-snug rounded-card border bg-surface p-3.5 text-sm">
             <Phone
               aria-hidden="true"
-              className="text-blush-700 mt-[2px] h-[18px] w-[18px] shrink-0"
+              className="text-blush-deep mt-tightest h-icon w-icon shrink-0"
             />
             <span>
               Продавец свяжется с вами по указанному каналу и подтвердит детали
@@ -141,37 +122,37 @@ function SuccessContent() {
             </span>
           </li>
           ...
-          <li className="border-cream-200 flex gap-[12px] rounded-xl border bg-white p-[14px] text-sm">
+          <li className="border-line-subtle flex gap-snug rounded-card border bg-surface p-3.5 text-sm">
             <CalendarClock
               aria-hidden="true"
-              className="text-blush-700 mt-[2px] h-[18px] w-[18px] shrink-0"
+              className="text-blush-deep mt-tightest h-icon w-icon shrink-0"
             />
             <span>
               Дату и интервал получения согласуем с вами — календарь заявки
               откроется в кабинете.
             </span>
           </li>
-          <li className="border-cream-200 flex gap-[12px] rounded-xl border bg-white p-[14px] text-sm">
+          <li className="border-line-subtle flex gap-snug rounded-card border bg-surface p-3.5 text-sm">
             <MessageCircle
               aria-hidden="true"
-              className="text-blush-700 mt-[2px] h-[18px] w-[18px] shrink-0"
+              className="text-blush-deep mt-tightest h-icon w-icon shrink-0"
             />
             <span>
               Вопросы по оформлению можно задать в переписке — ответим там же.
             </span>
           </li>
         </ol>
-        <div className="mt-[14px]">
+        <div className="mt-3.5">
           <AskQuestionLink />
         </div>
       </section>
 
-      <p className="text-ink-400 mt-[24px] text-sm">
+      <p className="text-subtle mt-loose text-sm">
         Письмо с деталями отправлено на ваш email. Итог и предоплата считаются
         по прайсу на сервере и подтверждаются при связи.
       </p>
 
-      <div className="mt-[24px] flex flex-wrap justify-center gap-[12px]">
+      <div className="mt-loose flex flex-wrap justify-center gap-snug">
         {/* Вход по коду на email открывает кабинет покупателя с историей заявок */}
         <Link href="/login">
           <Button size="lg">Открыть кабинет покупателя</Button>

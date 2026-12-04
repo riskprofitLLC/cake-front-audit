@@ -669,10 +669,10 @@ describe("мок: оборонительные ветки", () => {
     expect(response.body.message).toContain("title must not be empty");
   });
 
-  it("товар можно оставить со своим прежним слугом", async () => {
+  it("товар можно оставить со своим прежним слагом", async () => {
     const target = mockProducts[0];
     const patched = await patch(`/admin/products/${target.id}`, { slug: target.slug });
-    // Свой же слуг не конфликтует сам с собой
+    // Свой же слаг не конфликтует сам с собой
     expect(patched.status).toBe(200);
   });
 

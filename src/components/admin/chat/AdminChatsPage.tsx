@@ -70,7 +70,7 @@ export function AdminChatsPage() {
       <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(300px,380px)_1fr] lg:items-start">
         <Card
           className={cn(
-            "flex max-h-[70vh] min-h-[420px] flex-col overflow-hidden p-0",
+            "flex max-h-[70vh] min-h-[320px] flex-col overflow-hidden p-0",
             selectedId && "hidden lg:flex",
           )}
         >

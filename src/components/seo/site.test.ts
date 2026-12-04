@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-/** Базовый адрес сайта: из окружения или开发ный дефолт */
+/** Базовый адрес сайта: из окружения или разработческий дефолт */
 
 describe("site", () => {
   afterEach(() => {
@@ -8,7 +8,7 @@ describe("site", () => {
     vi.resetModules();
   });
 
-  it("без заданного адреса берёт开发ный", async () => {
+  it("без заданного адреса берёт разработческий", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
     const site = await import("./site");
     expect(site.SITE_URL).toBe(site.DEV_SITE_URL);

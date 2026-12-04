@@ -31,6 +31,7 @@ export function CategoriesSection() {
   return (
     <SectionContainer
       id="categories"
+      tone="sunken"
       title="Категории"
       subtitle="Выберите повод — от классических тортов до подарочных наборов."
       action={
@@ -60,19 +61,19 @@ export function CategoriesSection() {
                 href={`/cakes?categorySlug=${category.slug}`}
                 className="group border-line-subtle rounded-card bg-surface shadow-card hover:shadow-raised flex items-center gap-4 border p-5 transition-shadow"
               >
-                <span className="bg-cream-100 text-blush-700 flex h-16 w-16 shrink-0 items-center justify-center rounded-xl">
+                <span className="bg-cream-100 text-blush-700 flex h-16 w-16 shrink-0 items-center justify-center rounded-card">
                   <Illustration className="h-12 w-12" />
                 </span>
                 <span className="flex flex-col gap-1">
-                  <span className="text-ink-900 group-hover :text-blush-700 font-serif text-lg font-semibold">
+                  <span className="text-espresso group-hover:text-blush-700 font-serif text-lg font-semibold">
                     {category.title}
                   </span>
-                  <span className="text-ink-500 text-sm">
+                  <span className="text-muted text-sm">
                     Смотреть подборку
                   </span>
                 </span>
                 <ArrowRight
-                  className="text-blush-700 group-hover :translate-x-1 ml-auto h-5 w-5 shrink-0 transition-transform"
+                  className="text-blush-700 group-hover:translate-x-1 ml-auto h-5 w-5 shrink-0 transition-transform"
                   aria-hidden="true"
                 />
               </Link>

@@ -23,7 +23,7 @@ export function CategoryChips({
     <div
       role="group"
       aria-label="Категории"
-      className="-mx-[4px] flex flex-nowrap gap-2 overflow-x-auto px-[4px] pb-[4px] [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden"
+      className="-mx-tightest flex flex-nowrap gap-2 overflow-x-auto px-tightest pb-tightest [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden"
     >
       {options.map((option) => {
         const active = (option.slug ?? undefined) === (value ?? undefined);
@@ -37,7 +37,7 @@ export function CategoryChips({
               "shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors",
               active
                 ? "border-blush-500 bg-blush-100 text-blush-700"
-                : "border-cream-300 bg-white text-ink-700 hover:bg-cream-100",
+                : "border-line bg-surface text-espresso hover:bg-surface-sunken",
             )}
           >
             {option.title}

@@ -81,7 +81,7 @@ export function WeightSelector({
           onClick={() => stepBy(-STEP)}
           disabled={valueKg <= min}
           aria-label="Уменьшить массу"
-          className="rounded-xl border border-cream-300 p-2 text-ink-700 hover:bg-cream-100 disabled:opacity-40"
+          className="rounded-card border border-line p-2 text-espresso hover:bg-surface-sunken disabled:opacity-40"
         >
           <Minus className="h-4 w-4" />
         </button>
@@ -105,12 +105,12 @@ export function WeightSelector({
           onClick={() => stepBy(STEP)}
           disabled={max !== undefined && valueKg >= max}
           aria-label="Увеличить массу"
-          className="rounded-xl border border-cream-300 p-2 text-ink-700 hover:bg-cream-100 disabled:opacity-40"
+          className="rounded-card border border-line p-2 text-espresso hover:bg-surface-sunken disabled:opacity-40"
         >
           <Plus className="h-4 w-4" />
         </button>
       </div>
-      <p className="text-xs text-ink-400">
+      <p className="text-xs text-subtle">
         Шаг 0.5 кг{minKg || maxKg ? ` · доступно от ${min}${max !== undefined ? ` до ${max}` : ""} кг` : ""}
       </p>
     </div>

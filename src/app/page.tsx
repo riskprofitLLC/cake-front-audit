@@ -35,6 +35,7 @@ export default function Home() {
       {/* Структурированная разметка организации для поисковиков (F12) */}
       <OrganizationJsonLd />
       <HeroSection />
+      {/* Ритм главной: полосы секций чередуют фон, чтобы страница не сливалась */}
       <AdvantagesSection />
       <CategoriesSection />
       <PopularCakesSection />

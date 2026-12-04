@@ -2,8 +2,8 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-// Гонка из продакшена: панель открывается раньше, чем React прикрепит ref
-// кнопки закрытия. Имитируем один «неприкреплённый» ref на время открытия.
+// Гонка из продакшена: панель открывается раньше, чем React прикрепит ref.
+// Имитируем один «неприкреплённый» ref на время открытия.
 let fakeNextRefRead = false;
 let fakeConsumed = false;
 
@@ -37,7 +37,7 @@ describe("MobileMenu: ref кнопки закрытия не прикреплё�
     const user = userEvent.setup();
     renderWithProviders(<MobileMenu />);
 
-    // В эффекте открытия первым читается ref кнопки закрытия — отдаём пустым
+// В эффекте открытия первым читается ref панели — отдаём его пустым
     fakeNextRefRead = true;
     fakeConsumed = false;
     await user.click(screen.getByRole("button", { name: "Открыть меню" }));

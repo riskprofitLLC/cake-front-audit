@@ -8,8 +8,8 @@ describe("AdminLoginPage", () => {
   it("показывает форму входа продавца", () => {
     render(<AdminLoginPage />);
 
-    expect(screen.getByLabelText(/^Логин/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Пароль/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Логин/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Войти" })).toBeInTheDocument();
   });
 

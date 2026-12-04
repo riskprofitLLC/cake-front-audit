@@ -254,6 +254,51 @@ describe("AdminLayout данные продавца", () => {
   });
 });
 
+describe("AdminLayout мобильное меню: фокус и прокрутка", () => {
+  beforeEach(signIn);
+
+  it("блокирует прокрутку страницы под панелью", async () => {
+    const user = userEvent.setup();
+    render(
+      <AdminLayout>
+        <p>Заявки</p>
+      </AdminLayout>,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Открыть меню кабинета" }),
+    );
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await user.keyboard("{Escape}");
+    expect(document.body.style.overflow).not.toBe("hidden");
+  });
+
+  it("держит Tab внутри панели и возвращает фокус на кнопку открытия", async () => {
+    const user = userEvent.setup();
+    render(
+      <AdminLayout>
+        <p>Заявки</p>
+      </AdminLayout>,
+    );
+
+    const trigger = screen.getByRole("button", {
+      name: "Открыть меню кабинета",
+    });
+    await user.click(trigger);
+
+    const panel = document.getElementById("admin-mobile-menu")!;
+    // Двадцать шагов Tab не должны вывести фокус за пределы панели
+    for (let step = 0; step < 20; step += 1) {
+      await user.tab();
+      expect(panel.contains(document.activeElement)).toBe(true);
+    }
+
+    await user.keyboard("{Escape}");
+    expect(trigger).toHaveFocus();
+  });
+});
+
 describe("AdminLayout разделы кабинета", () => {
   beforeEach(signIn);
 

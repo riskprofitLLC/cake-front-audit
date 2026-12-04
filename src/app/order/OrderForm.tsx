@@ -289,10 +289,10 @@ export function OrderForm() {
                 className={
                   "flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm " +
                   (state === "current"
-                    ? "border-gold-500 bg-gold-200/40 text-ink-900 font-medium"
+                    ? "border-gold-500 bg-gold-200/40 text-espresso font-medium"
                     : state === "done"
-                      ? "border-cream-300 text-ink-700 hover:bg-cream-100 bg-white"
-                      : "border-cream-300 text-ink-400 bg-white")
+                      ? "border-cream-300 text-espresso hover:bg-cream-100 bg-white"
+                      : "border-cream-300 text-subtle bg-white")
                 }
               >
                 <span
@@ -303,7 +303,7 @@ export function OrderForm() {
                       ? "bg-blush-500 text-cream-50"
                       : state === "done"
                         ? "bg-success-soft text-success"
-                        : "bg-cream-100 text-ink-400")
+                        : "bg-cream-100 text-subtle")
                   }
                 >
                   {index + 1}
@@ -371,12 +371,12 @@ export function OrderForm() {
               <FieldError
                 message={form.formState.errors.customerEmail?.message}
               />
-              <p className="text-ink-400 mt-1 text-xs">
+              <p className="text-subtle mt-1 text-xs">
                 На него придёт письмо о заявке; тот же email — вход в кабинет.
               </p>
             </div>
             <div>
-              <span className="text-ink-700 mb-1.5 block text-sm font-medium">
+              <span className="text-espresso mb-1.5 block text-sm font-medium">
                 Удобный канал связи
               </span>
               <RadioGroup
@@ -428,8 +428,8 @@ export function OrderForm() {
                 <FieldError message={form.formState.errors.address?.message} />
               </div>
             ) : (
-              <div className="bg-cream-100 text-ink-700 rounded-xl p-4 text-sm">
-                <span className="text-ink-900 block font-medium">
+              <div className="bg-cream-100 text-espresso rounded-card p-4 text-sm">
+                <span className="text-espresso block font-medium">
                   Пункт самовывоза
                 </span>
                 {settings.data?.pickupAddress ??
@@ -453,7 +453,7 @@ export function OrderForm() {
                 }
               />
               <div>
-                <span className="text-ink-700 mb-1.5 block text-sm font-medium">
+                <span className="text-espresso mb-1.5 block text-sm font-medium">
                   Интервал получения
                 </span>
                 <RadioGroup
@@ -470,7 +470,7 @@ export function OrderForm() {
                   }
                 />
                 {settings.isPending ? (
-                  <p className="text-ink-400 mt-2 text-xs">
+                  <p className="text-subtle mt-2 text-xs">
                     Загружаем интервалы…
                   </p>
                 ) : null}
@@ -554,36 +554,36 @@ export function OrderForm() {
             </Button>
           )}
         </div>
-      </form>
 
-      {/* Мобильная сводка: итог и действие текущего шага всегда под рукой */}
-      <div className="border-cream-200 fixed inset-x-0 bottom-0 z-40 flex items-center gap-[12px] border-t bg-white px-[16px] py-[10px] lg:hidden">
-        <span className="sr-only">Сумма заявки</span>
-        <span className="text-ink font-serif text-lg font-bold tabular-nums">
-          {formatMoney(total)}
-        </span>
-        {isLastStep ? (
-          <Button
-            type="submit"
-            size="md"
-            loading={createOrder.isPending}
-            aria-label="Отправить заявку и завершить"
-            className="ml-auto"
-          >
-            Отправить
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            size="md"
-            onClick={() => void goToStep(stepIndex + 1)}
-            aria-label="Следующий шаг чекаута"
-            className="ml-auto"
-          >
-            Далее
-          </Button>
-        )}
-      </div>
+        {/* Мобильная сводка живёт внутри формы: иначе кнопка отправки не отправляет */}
+        <div className="border-cream-200 fixed inset-x-0 bottom-0 z-40 flex items-center gap-snug border-t bg-white px-panel py-2.5 lg:hidden">
+          <span className="sr-only">Сумма заявки</span>
+          <span className="text-ink font-serif text-lg font-bold tabular-nums">
+            {formatMoney(total)}
+          </span>
+          {isLastStep ? (
+            <Button
+              type="submit"
+              size="md"
+              loading={createOrder.isPending}
+              aria-label="Отправить заявку и завершить"
+              className="ml-auto"
+            >
+              Отправить
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              size="md"
+              onClick={() => void goToStep(stepIndex + 1)}
+              aria-label="Следующий шаг чекаута"
+              className="ml-auto"
+            >
+              Далее
+            </Button>
+          )}
+        </div>
+      </form>
 
       <aside className="lg:sticky lg:top-6 lg:h-fit">
         <div className="border-cream-200 grid gap-3 rounded-2xl border bg-white p-5">
@@ -591,7 +591,7 @@ export function OrderForm() {
           <ul className="grid gap-2 text-sm">
             {items.map((item) => (
               <li key={item.productId} className="flex justify-between gap-3">
-                <span className="text-ink-700">
+                <span className="text-espresso">
                   {item.title} · {item.weightKg.toFixed(1)} кг
                 </span>
                 <span className="shrink-0 font-medium">
@@ -602,11 +602,11 @@ export function OrderForm() {
           </ul>
           <dl className="border-cream-200 grid gap-2 border-t pt-3 text-sm">
             <div className="flex justify-between">
-              <dt className="text-ink-500">Торты</dt>
+              <dt className="text-muted">Торты</dt>
               <dd>{formatMoney(cakesTotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-ink-500">Доставка</dt>
+              <dt className="text-muted">Доставка</dt>
               <dd>
                 {deliveryMethod === "DELIVERY"
                   ? formatMoney(deliveryPriceNum)
@@ -617,16 +617,16 @@ export function OrderForm() {
               <dt>Итого</dt>
               <dd className="font-serif text-lg">{formatMoney(total)}</dd>
             </div>
-            <div className="text-ink-500 flex justify-between">
+            <div className="text-muted flex justify-between">
               <dt>Предоплата (ориентир)</dt>
               <dd>{formatMoney(prepaymentTotal)}</dd>
             </div>
-            <div className="text-ink-500 flex justify-between">
+            <div className="text-muted flex justify-between">
               <dt>Остаток при получении</dt>
               <dd>{formatMoney(total - prepaymentTotal)}</dd>
             </div>
           </dl>
-          <p className="text-ink-400 text-xs">
+          <p className="text-subtle text-xs">
             Суммы — ориентир: итог считается по прайсу на сервере, предоплата
             обсуждается при подтверждении заявки.
           </p>

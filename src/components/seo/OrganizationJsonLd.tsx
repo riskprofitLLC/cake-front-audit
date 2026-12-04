@@ -1,11 +1,17 @@
 import { Suspense } from "react";
 import type { PublicSettings } from "@/lib/api/types";
+import { IS_SERVER_MOCK } from "@/lib/api/env";
 import { seoGet } from "@/lib/api/http";
 import { JsonLd } from "./JsonLd";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from "./site";
 
 /** Публичные настройки витрины: адрес самовывоза и условия доставки; отказ гасится до null */
 export async function fetchPublicSettings(): Promise<PublicSettings | null> {
+  // На сервере в мок-режиме MSW не работает: берём те же фикстуры, что и в браузере
+  if (IS_SERVER_MOCK) {
+    const { mockSettings } = await import("@/lib/mock/fixtures");
+    return mockSettings;
+  }
   try {
     // Без await отказ промиса вылетает мимо catch и роняет главную (HTTP 500)
     return await seoGet<PublicSettings>("/settings/public");

@@ -120,7 +120,7 @@ describe("RevenueChart", () => {
     expect(screen.getByText(/за 14 дней:\s*0 заявок/)).toBeInTheDocument();
     const revenueNote = screen.getByText(/^Выручка за эти дни/);
     expect(revenueNote).toHaveTextContent(
-      "Выручка за эти дни (без отменённых): 0 ₽",
+      "Выручка за эти дни (без отменённых, по дате создания): 0 ₽",
     );
   });
 });

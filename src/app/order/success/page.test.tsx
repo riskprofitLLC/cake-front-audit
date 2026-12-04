@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import OrderSuccessPage from "./page";
 import { setSearchParams } from "../../../../test/nextNavigation";
@@ -59,8 +59,8 @@ describe("страница успешной заявки появление", ()
     setSearchParams({ number: "1012", total: "4700.00", prepay: "2200.00" });
     renderWithProviders(<OrderSuccessPage />);
 
-    // Переход рисуем таймером — после него обёртка получает итоговые классы
+    // Появление карточки рисует CSS-анимация токена animate-reveal
     const card = screen.getByText("Заявка принята").closest("div") as HTMLElement;
-    await waitFor(() => expect(card.className).toContain("opacity-[1]"));
+    expect(card.className).toContain("animate-reveal");
   });
 });

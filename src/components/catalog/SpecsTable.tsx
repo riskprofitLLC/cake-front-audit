@@ -15,16 +15,16 @@ export function SpecsTable({ product }: { product: ProductDetail }) {
   }
 
   return (
-    <div className="grid gap-4 rounded-2xl border border-cream-200 bg-white p-5">
+    <div className="grid gap-4 rounded-panel border border-line-subtle bg-surface p-5">
       <div>
         <h2 className="font-serif text-lg font-semibold">Состав и описание</h2>
-        <p className="mt-2 whitespace-pre-line text-sm text-ink-700">{product.description}</p>
+        <p className="mt-2 whitespace-pre-line text-sm text-espresso">{product.description}</p>
       </div>
       <dl className="grid gap-2 text-sm">
         {rows.map((row) => (
-          <div key={row.term} className="flex justify-between gap-4 border-t border-cream-200 pt-2">
-            <dt className="text-ink-500">{row.term}</dt>
-            <dd className="text-right font-medium text-ink-900">{row.value}</dd>
+          <div key={row.term} className="flex justify-between gap-4 border-t border-line-subtle pt-2">
+            <dt className="text-muted">{row.term}</dt>
+            <dd className="text-right font-medium text-espresso">{row.value}</dd>
           </div>
         ))}
       </dl>

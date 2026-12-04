@@ -1,11 +1,17 @@
 import { Suspense } from "react";
 import type { ProductDetail } from "@/lib/api/types";
+import { IS_SERVER_MOCK } from "@/lib/api/env";
 import { seoGet } from "@/lib/api/http";
 import { JsonLd } from "./JsonLd";
 import { SITE_NAME, absoluteUrl } from "./site";
 
 /** Карточка товара из публичного API для разметки; отказ гасится до null */
 export async function fetchProduct(slug: string): Promise<ProductDetail | null> {
+  // На сервере в мок-режиме MSW не работает: берём те же фикстуры, что и в браузере
+  if (IS_SERVER_MOCK) {
+    const { mockProductDetails } = await import("@/lib/mock/fixtures");
+    return mockProductDetails[slug] ?? null;
+  }
   try {
     // Без await отказ промиса вылетает мимо catch и роняет страницу товара (HTTP 500)
     return await seoGet<ProductDetail>(`/products/${slug}`);
@@ -20,9 +26,10 @@ export function buildProductData(
   product: ProductDetail,
 ): Record<string, unknown> {
   const url = absoluteUrl(`/cakes/${product.slug}`);
+  // Адреса фото в разметке абсолютные — как logo у Organization
   const photos = product.media
     .filter((item) => item.mediaType === "PHOTO")
-    .map((item) => item.url);
+    .map((item) => absoluteUrl(item.url));
   const reviews = product.reviews ?? [];
   const rating =
     reviews.length > 0

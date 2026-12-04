@@ -13,10 +13,14 @@ import {
   X,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { adminApi } from "@/lib/api/adminClient";
 import { useSellerAuth } from "@/store/sellerAuth";
 import { Button } from "@/components/ui/Button";
+import {
+  useModalFocus,
+  useScrollLock,
+} from "@/components/ui/overlayHelpers";
 import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/utils/cn";
 
@@ -96,6 +100,7 @@ export default function AdminLayout({
   const pathname = usePathname();
   const { isAuthenticated, hydrated, user, logout } = useSellerAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
   // Смена раздела закрывает мобильное меню: сравниваем путь из рендера
   const [menuPath, setMenuPath] = useState(pathname);
   if (menuPath !== pathname) {
@@ -111,14 +116,9 @@ export default function AdminLayout({
       router.replace("/admin/login");
   }, [hydrated, isAuthenticated, isLoginPage, router]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
+  // Ловушка фокуса и блокировка скролла мобильного меню — общие хелперы оверлеев
+  useScrollLock(menuOpen);
+  useModalFocus(menuPanelRef, menuOpen, () => setMenuOpen(false));
 
   if (!hydrated || (!isAuthenticated && !isLoginPage)) {
     return (
@@ -249,7 +249,11 @@ export default function AdminLayout({
             onClick={() => setMenuOpen(false)}
           />
           <div
+            ref={menuPanelRef}
             id="admin-mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Меню кабинета"
             className="border-line-subtle bg-surface relative flex h-full w-[86%] max-w-xs flex-col border-r"
           >
             <div className="border-line-subtle flex items-center justify-between gap-3 border-b px-4 py-4">
@@ -259,6 +263,7 @@ export default function AdminLayout({
                 size="sm"
                 type="button"
                 aria-label="Закрыть меню кабинета"
+                data-dialog-close="true"
                 onClick={() => setMenuOpen(false)}
               >
                 <X className="h-5 w-5" aria-hidden="true" />

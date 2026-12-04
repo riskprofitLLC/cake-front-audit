@@ -105,8 +105,9 @@ export function RevenueChart({ orders }: { orders: AdminOrderItem[] }) {
         <span>{dayFormat.format(new Date(buckets[buckets.length - 1].date))}</span>
       </div>
 
+      {/* Выручка считается по дате создания заявки: контракт не отдаёт дату выполнения */}
       <p className="text-muted text-xs">
-        Выручка за эти дни (без отменённых):{" "}
+        Выручка за эти дни (без отменённых, по дате создания):{" "}
         <span className="text-espresso font-medium tabular-nums">
           {totalRevenue.toLocaleString("ru-RU")} ₽
         </span>

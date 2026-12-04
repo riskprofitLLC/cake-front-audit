@@ -5,14 +5,18 @@ import {
   dehydrate,
 } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import { seoGet } from "@/lib/api/http";
+import { IS_SERVER_MOCK } from "@/lib/api/env";
 import type { ProductDetail } from "@/lib/api/types";
 import { ProductView } from "./ProductView";
 import { ProductJsonLd } from "@/components/seo/ProductJsonLd";
 
-// В мок-режиме MSW живёт только в браузере, поэтому SSR-запрос может не выполниться —
-// тогда отдаём базовые метаданные, а страница сама покажет состояние загрузки или 404-блок.
+// В мок-режиме на сервере MSW не работает и бэкенда может не быть: читаем те же
+// фикстуры, что перехватывает MSW в браузере, иначе запрос уходит в пустоту.
 async function fetchDetail(slug: string): Promise<ProductDetail | null> {
+  if (IS_SERVER_MOCK) {
+    const { mockProductDetails } = await import("@/lib/mock/fixtures");
+    return mockProductDetails[slug] ?? null;
+  }
   try {
     const { data } = await api.get<ProductDetail>(`/products/${slug}`);
     return data;
@@ -63,7 +67,7 @@ export default async function ProductPage({
   try {
     await queryClient.prefetchQuery({
       queryKey: ["product", slug],
-      queryFn: () => seoGet<ProductDetail>(`/products/${slug}`),
+      queryFn: () => fetchDetail(slug),
     });
   } catch {
     // Бэкенд недоступен на сервере — страница покажет загрузку или 404-блок

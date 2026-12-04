@@ -9,10 +9,10 @@ import { renderHook } from "@testing-library/react";
 import { useCustomerAuth } from "./useCustomerAuth";
 import { useAuthStore } from "@/store/auth";
 
-/** Сессия покупателя: до гидтрации отдаём пустую сессию, после — из стора */
+/** Сессия покупателя: до гидратации отдаём пустую сессию, после — из стора */
 
 describe("useCustomerAuth", () => {
-  it("до гидтрации не выдаёт сессию", () => {
+  it("до гидратации не выдаёт сессию", () => {
     useAuthStore.setState({
       token: "token-1",
       customer: { id: "c1", email: "anna@example.com" },
@@ -28,7 +28,7 @@ describe("useCustomerAuth", () => {
     expect(result.current.hydrated).toBe(false);
   });
 
-  it("после гидтрации отдаёт токен и покупателя", () => {
+  it("после гидратации отдаёт токен и покупателя", () => {
     hydration.value = true;
     useAuthStore.setState({
       token: "token-1",

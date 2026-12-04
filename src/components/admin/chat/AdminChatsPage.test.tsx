@@ -140,7 +140,7 @@ describe("AdminChatsPage сортировка диалогов", () => {
     server.use(
       http.get(`${BASE}/admin/chats`, () =>
         HttpResponse.json([
-          // Диалог без даты идёт первым — сравнивать придётся с дачным вторым
+          // Диалог без даты идёт первым — сравнивать придётся с датным вторым
           {
             dialogId: "d-2",
             customerEmail: "petya@example.com",

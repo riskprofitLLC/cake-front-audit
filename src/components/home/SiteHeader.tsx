@@ -20,7 +20,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
         <Link
           href="/"
-          className="text-ink-900 flex items-center gap-2 font-serif text-lg font-bold"
+          className="text-espresso flex items-center gap-2 font-serif text-lg font-bold"
         >
           <BrandMark className="text-blush-700 h-7 w-7" />
           Сладкая жизнь
@@ -41,7 +41,7 @@ export function SiteHeader() {
                   "border-b-2 pb-0.5 transition-colors",
                   active
                     ? "border-blush-500 text-blush-700 font-semibold"
-                    : "text-ink-700 hover:text-blush-700 border-transparent",
+                    : "text-espresso hover:text-blush-700 border-transparent",
                 )}
               >
                 {link.label}

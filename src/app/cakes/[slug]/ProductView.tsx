@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { CalendarClock, Percent, ShoppingBag, Timer } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -10,10 +10,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { useToast } from "@/components/ui/Toast";
 import { Gallery } from "@/components/catalog/Gallery";
-import {
-  WeightSelector,
-  roundWeight,
-} from "@/components/catalog/WeightSelector";
+import { WeightSelector } from "@/components/catalog/WeightSelector";
+import { defaultWeightKg } from "@/components/catalog/weight";
 import { WeightPresets } from "@/components/catalog/WeightPresets";
 import { ProductTabs } from "@/components/catalog/ProductTabs";
 import { SpecsTable } from "@/components/catalog/SpecsTable";
@@ -36,8 +34,8 @@ function ProductSkeleton() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10">
       <div className="grid gap-8 lg:grid-cols-2">
-        <Skeleton className="aspect-[4/3] w-full rounded-xl" />
-        <div className="grid gap-[12px]">
+        <Skeleton className="aspect-[4/3] w-full rounded-card" />
+        <div className="grid gap-snug">
           <Skeleton className="h-8 w-2/3" />
           <Skeleton className="h-5 w-1/3" />
           <Skeleton className="h-24 w-full" />
@@ -50,21 +48,14 @@ function ProductSkeleton() {
 
 /** Интерактивная карточка товара: галерея, выбор массы, добавление в корзину */
 export function ProductView({ slug }: { slug: string }) {
-  const { data: product, isPending, isError } = useProduct(slug);
+  const { data: product, isPending, isError, refetch, isFetching } =
+    useProduct(slug);
   const addItem = useCartStore((state) => state.addItem);
   const toast = useToast();
   const [cartOpen, setCartOpen] = useState(false);
 
-  const defaultWeight = useMemo(() => {
-    if (!product) return 2;
-    const min = product.minWeightKg ? Number(product.minWeightKg) : undefined;
-    const max = product.maxWeightKg ? Number(product.maxWeightKg) : undefined;
-    // Стартовая масса — минимальная по товару, иначе типовые 2 кг
-    return roundWeight(min ?? max ?? 2);
-  }, [product]);
-
   const [weightKg, setWeightKg] = useState<number | null>(null);
-  const currentWeight = weightKg ?? defaultWeight;
+  const currentWeight = weightKg ?? (product ? defaultWeightKg(product) : 2);
 
   if (isPending) return <ProductSkeleton />;
 
@@ -75,9 +66,20 @@ export function ProductView({ slug }: { slug: string }) {
           title="Торт не найден"
           description="Возможно, товар снят с публикации или ссылка устарела."
           action={
-            <Link href="/cakes">
-              <Button variant="secondary">В каталог</Button>
-            </Link>
+            <div className="flex flex-wrap justify-center gap-snug">
+              {/* Ошибку сети отличаем от отсутствия товара: даём повторить */}
+              <Button
+                type="button"
+                variant="secondary"
+                loading={isFetching}
+                onClick={() => void refetch()}
+              >
+                Повторить
+              </Button>
+              <Link href="/cakes">
+                <Button variant="secondary">В каталог</Button>
+              </Link>
+            </div>
           }
         />
       </div>
@@ -112,7 +114,7 @@ export function ProductView({ slug }: { slug: string }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 pb-[76px] lg:pb-10">
-      <nav aria-label="Хлебные крошки" className="text-ink-500 mb-6 text-sm">
+      <nav aria-label="Хлебные крошки" className="text-muted mb-6 text-sm">
         <Link href="/cakes" className="hover:text-blush-700">
           Каталог
         </Link>
@@ -129,17 +131,17 @@ export function ProductView({ slug }: { slug: string }) {
         <Gallery media={product.media} />
 
         {/* Правая колонка на широких экранах липкая и follows скролл */}
-        <div className="grid gap-[16px] lg:sticky lg:top-6 lg:self-start">
+        <div className="grid gap-panel lg:sticky lg:top-6 lg:self-start">
           <div>
             <Badge tone="pink">{product.category.title}</Badge>
-            <h1 className="text-ink-900 mt-[10px] font-serif text-3xl font-bold text-balance">
+            <h1 className="text-espresso mt-snug font-serif text-h1 font-bold text-balance">
               {product.title}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-baseline gap-[8px]">
+          <div className="flex flex-wrap items-baseline gap-tight">
             <PriceTag value={product.pricePerKg} perKg />
-            <span className="text-ink-400 text-sm">массу выбираете вы</span>
+            <span className="text-subtle text-sm">массу выбираете вы</span>
           </div>
 
           <WeightSelector
@@ -155,42 +157,42 @@ export function ProductView({ slug }: { slug: string }) {
             onChange={setWeightKg}
           />
 
-          <div className="bg-cream-100 rounded-xl p-[14px]">
-            <p className="text-ink-400 text-xs">Итого за выбранную массу</p>
-            <p className="text-ink font-serif text-[26px] font-bold tabular-nums">
+          <div className="rounded-card bg-surface-sunken p-card">
+            <p className="text-subtle text-xs">Итого за выбранную массу</p>
+            <p className="money text-espresso font-serif text-price font-bold">
               {formatMoney(total)}
             </p>
           </div>
 
-          <dl className="grid gap-[8px] text-sm">
-            <div className="flex items-center gap-[8px]">
+          <dl className="grid gap-tight text-sm">
+            <div className="flex items-center gap-tight">
               <Timer
                 aria-hidden="true"
-                className="text-blush-700 h-[16px] w-[16px]"
+                className="text-blush-700 h-panel w-panel"
               />
-              <dt className="text-ink-500">Срок изготовления</dt>
-              <dd className="text-ink-900 ml-auto font-medium">
+              <dt className="text-muted">Срок изготовления</dt>
+              <dd className="text-espresso ml-auto font-medium">
                 {product.bakingDays} дн.
               </dd>
             </div>
-            <div className="flex items-center gap-[8px]">
+            <div className="flex items-center gap-tight">
               <CalendarClock
                 aria-hidden="true"
-                className="text-blush-700 h-[16px] w-[16px]"
+                className="text-blush-700 h-panel w-panel"
               />
-              <dt className="text-ink-500">Ближайшая дата получения</dt>
-              <dd className="text-ink-900 ml-auto font-medium">
+              <dt className="text-muted">Ближайшая дата получения</dt>
+              <dd className="text-espresso ml-auto font-medium">
                 {formatRuFullDate(readyDate)}
               </dd>
             </div>
             {product.effectivePrepaymentPercent ? (
-              <div className="flex items-center gap-[8px]">
+              <div className="flex items-center gap-tight">
                 <Percent
                   aria-hidden="true"
-                  className="text-blush-700 h-[16px] w-[16px]"
+                  className="text-blush-700 h-panel w-panel"
                 />
-                <dt className="text-ink-500">Предоплата (ориентир)</dt>
-                <dd className="text-ink-900 ml-auto font-medium">
+                <dt className="text-muted">Предоплата (ориентир)</dt>
+                <dd className="text-espresso ml-auto font-medium">
                   {formatMoney(prepayment)}
                 </dd>
               </div>
@@ -198,8 +200,8 @@ export function ProductView({ slug }: { slug: string }) {
           </dl>
 
           {/* Одна кнопка на все экраны: на мобильном липкая панель снизу */}
-          <div className="border-cream-200 fixed inset-x-0 bottom-0 z-40 flex items-center gap-[12px] border-t bg-white px-[16px] py-[10px] lg:static lg:inset-auto lg:border-0 lg:bg-transparent lg:p-0">
-            <span className="text-blush font-serif text-lg font-bold tabular-nums lg:hidden">
+          <div className="border-line-subtle fixed inset-x-0 bottom-0 z-40 flex items-center gap-snug border-t bg-surface px-panel py-2.5 lg:static lg:inset-auto lg:border-0 lg:bg-transparent lg:p-0">
+            <span className="money text-espresso font-serif text-lg font-bold lg:hidden">
               {formatMoney(total)}
             </span>
             <Button
@@ -236,12 +238,18 @@ export function ProductView({ slug }: { slug: string }) {
         />
       </section>
 
-      <section className="mt-10">
-        <h2 className="font-serif text-2xl font-semibold">Отзывы</h2>
-        <div className="mt-[16px] grid gap-[16px]">
-          <RatingSummary reviews={product.reviews} />
-          <ReviewsList reviews={product.reviews} />
-        </div>
+      <section className="mt-loose">
+        {product.reviews.length > 0 ? (
+          <div className="grid gap-snug">
+            <RatingSummary reviews={product.reviews} />
+            <ReviewsList reviews={product.reviews} />
+          </div>
+        ) : (
+          /* Пустое состояние вместо пустого места под отзывами */
+          <p className="text-muted rounded-card border border-line border-dashed bg-surface px-panel py-loose text-center text-sm">
+            Отзывов пока нет — первым напишите вы после получения заказа.
+          </p>
+        )}
       </section>
 
       <RelatedProducts

@@ -40,8 +40,8 @@ describe("CustomerCabinetPage", () => {
     await signIn();
     const { container } = renderWithProviders(<CustomerCabinetPage />);
 
-    // Запрос ещё не разрешился — вместо списка плейсхолдеры
-    expect(container.querySelectorAll(".animate-pulse")).toHaveLength(2);
+    // Запрос ещё не разрешился — вместо списка плейсхолдеры формы карточки
+    expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
     await waitFor(() =>
       expect(screen.getByRole("heading", { level: 2, name: "Заявка №1001" })).toBeInTheDocument(),
     );

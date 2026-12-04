@@ -24,10 +24,10 @@ const MONTHS = [
 // Базовый класс дня общий для всех состояний — сетка не «прыгает» при смене статуса
 const dayBase = "rounded-lg py-1.5 text-sm transition-colors";
 const daySelected = `${dayBase} bg-blush-500 font-semibold text-white`;
-const dayToday = `${dayBase} border border-gold-500 text-ink-900`;
-const dayNormal = `${dayBase} text-ink-700 hover:bg-cream-100`;
+const dayToday = `${dayBase} border border-gold-500 text-espresso`;
+const dayNormal = `${dayBase} text-espresso hover:bg-surface-sunken`;
 // Недоступный день читаем серым из палитры и зачёркиваем — без потери контраста
-const dayDisabled = `${dayBase} cursor-not-allowed text-ink-400 line-through`;
+const dayDisabled = `${dayBase} cursor-not-allowed text-subtle line-through`;
 
 /** Локальная дата в формате YYYY-MM-DD (без сдвига таймзоны) */
 export function toIsoDate(date: Date): string {
@@ -109,31 +109,31 @@ export function DeliveryCalendar({
     Number(todayIso.slice(0, 4)) * 12 + Number(todayIso.slice(5, 7));
 
   return (
-    <div className="border-cream-200 rounded-2xl border bg-white p-4">
+    <div className="border-line-subtle rounded-panel border bg-surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <button
           type="button"
           onClick={() => shiftMonth(-1)}
           disabled={prevDisabled}
           aria-label="Предыдущий месяц"
-          className="text-ink-700 hover:bg-cream-100 rounded-lg p-1 disabled:opacity-30"
+          className="text-espresso hover:bg-surface-sunken rounded-lg p-1 disabled:opacity-30"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <span className="text-ink-900 font-medium">
+        <span className="text-espresso font-medium">
           {MONTHS[view.month - 1]} {view.year}
         </span>
         <button
           type="button"
           onClick={() => shiftMonth(1)}
           aria-label="Следующий месяц"
-          className="text-ink-700 hover:bg-cream-100 rounded-lg p-1"
+          className="text-espresso hover:bg-surface-sunken rounded-lg p-1"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="text-ink-400 grid grid-cols-7 gap-1 text-center text-xs">
+      <div className="text-subtle grid grid-cols-7 gap-1 text-center text-xs">
         {WEEKDAYS.map((day) => (
           <span key={day}>{day}</span>
         ))}
@@ -180,7 +180,7 @@ export function DeliveryCalendar({
         })}
       </div>
 
-      <p className="text-ink-400 mt-3 text-xs">
+      <p className="text-subtle mt-3 text-xs">
         Зачёркнутые дни недоступны. Ближайшая дата — {formatRuDate(minDate)}{" "}
         (срок изготовления)
       </p>
